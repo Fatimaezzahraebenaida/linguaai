@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LinguaAI — Plateforme d'apprentissage des langues intelligente basée sur l'IA. Apprenez l'anglais, l'espagnol, le français et plus encore avec un professeur virtuel personnalisé." />
+  <meta property="og:title" content="LinguaAI — Apprenez les langues avec l'IA" />
+  <meta property="og:description" content="Plateforme multilingue intelligente avec recommandation IA, gamification et professeur virtuel." />
+  <meta property="og:type" content="website" />
+  <title>LinguaAI — Apprentissage Multilingue Intelligent</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700;1,800;1,900&display=swap" rel="stylesheet" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/main.css?v=20261221" />
+  <link rel="stylesheet" href="css/components.css?v=20261221" />
+  <link rel="stylesheet" href="css/animations.css?v=20261221" />
+</head>
+<body class="no-sidebar">
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-inner">
+      <div class="loading-spinner"></div>
+      <div class="loading-logo"><span class="gradient-text">LinguaAI</span></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-container">
+      <!-- Logo -->
+      <a class="navbar-brand" href="#landing" id="nav-logo">
+        <span class="brand-name"><span style="color:var(--color-primary)">Lingua</span><span style="color:var(--color-secondary-dark)">AI</span></span>
+      </a>
+
+      <!-- Auth links (shown when logged OUT) -->
+      <div class="nav-auth-links" id="nav-auth-links">
+        <a href="#login" class="btn btn-ghost btn-sm" data-i18n="auth.login">Se connecter</a>
+        <a href="#register" class="btn btn-primary btn-sm" data-i18n="auth.register">S'inscrire</a>
+      </div>
+
+      <!-- Right actions -->
+      <div class="navbar-actions">
+        <!-- Language Selector -->
+        <div class="lang-selector-wrapper">
+          <button class="lang-selector-btn" id="lang-selector-btn">
+            <span id="current-lang-flag" style="display:none;"></span>
+            <span id="current-lang-code">FR</span>
+          </button>
+          <div class="lang-dropdown" id="lang-dropdown">
+            <button class="lang-option" data-lang="fr">FR — Français</button>
+            <button class="lang-option" data-lang="en">EN — English</button>
+            <button class="lang-option" data-lang="es">ES — Español</button>
+          </div>
+        </div>
+
+        <!-- User Menu (shown when logged IN) -->
+        <div class="user-menu-wrapper" id="nav-user-menu" style="display:none;">
+          <button class="user-menu-btn" id="user-menu-btn">
+            <div class="avatar avatar-sm" id="user-avatar-display">?</div>
+            <span id="user-name-display">Utilisateur</span>
+          </button>
+          <div class="user-dropdown" id="user-dropdown">
+            <a href="#profile" class="dropdown-item">
+              <span data-i18n="nav.profile">Profil</span>
+            </a>
+            <a href="#progress" class="dropdown-item">
+              <span data-i18n="nav.progress">Progression</span>
+            </a>
+            <a href="#admin-certs" class="dropdown-item">
+              <span data-i18n="nav.admin_certs">Admin Certificats</span>
+            </a>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item dropdown-item-danger" id="logout-btn">
+              <span data-i18n="auth.logout">Se déconnecter</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar (shown when logged IN) -->
+  <aside class="sidebar" id="sidebar" style="display:none;">
+    <div class="sidebar-nav" id="sidebar-nav">
+      <a class="nav-item" href="#dashboard" data-page="dashboard">
+        <span class="nav-label" data-i18n="nav.dashboard">Tableau de bord</span>
+      </a>
+      <a class="nav-item" href="#courses" data-page="courses">
+        <span class="nav-label" data-i18n="nav.courses">Cours</span>
+      </a>
+      <a class="nav-item" href="#vocabulary" data-page="vocabulary">
+        <span class="nav-label" data-i18n="nav.vocabulary">Vocabulaire</span>
+      </a>
+      <a class="nav-item" href="#quiz" data-page="quiz">
+        <span class="nav-label" data-i18n="nav.quiz">Quiz</span>
+      </a>
+      <a class="nav-item" href="#chat" data-page="chat">
+        <span class="nav-label" data-i18n="nav.teacher">Professeur IA</span>
+      </a>
+      <a class="nav-item" href="#progress" data-page="progress">
+        <span class="nav-label" data-i18n="nav.progress">Progression</span>
+      </a>
+      <a class="nav-item" href="#certificates" data-page="certificates">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="6"></circle>
+          <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+        </svg>
+        <span class="nav-label" data-i18n="nav.certificates">Mes certificats</span>
+      </a>
+
+      <div class="sidebar-divider"></div>
+
+      <a class="nav-item" href="#profile" data-page="profile">
+        <span class="nav-label" data-i18n="nav.profile">Profil</span>
+      </a>
+    </div>
+
+    <!-- Sidebar footer: streak & XP mini -->
+    <div class="sidebar-footer" id="sidebar-footer"></div>
+  </aside>
+
+  <!-- Main Content -->
+  <main id="app-content" class="app-content"></main>
+
+  <!-- Scripts (order matters) -->
+  <script src="js/data.js?v=20261221"></script>
+  <script src="js/tutor.js?v=20261221"></script>
+  <script src="js/engine.js?v=20261221b"></script>
+  <script src="js/auth.js?v=20261221"></script>
+  <script src="js/gamification.js?v=20261221"></script>
+  <script src="js/certificates.js?v=20261221b"></script>
+  <script src="js/quiz.js?v=20261221"></script>
+  <script src="js/dashboard.js?v=20261221b"></script>
+  <script src="js/voice.js?v=20261221"></script>
+  <script src="js/chat.js?v=20261221"></script>
+  <script src="js/app.js?v=20261221b"></script>
+  <!-- Chart.js loaded last to be available for dashboard -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>

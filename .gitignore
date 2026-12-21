@@ -1,0 +1,17 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+
+# Base locale & fichiers générés à l'exécution
+*.db
+certificates_pdf/
+jmeter.log
+
+# Outils volumineux locaux (Apache JMeter ~230 MB)
+tools/
+
+# Autres TP hors projet
+tp7_spark_mlib/
+tp7_spark_mlib.zip
+tp_jmeter/

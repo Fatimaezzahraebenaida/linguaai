@@ -1,0 +1,45 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "TP7 - Ex 1 : Boston Housing (Régression linéaire)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/tp7_spark_mlib/ex1_boston_housing.py",
+      "console": "integratedTerminal",
+      "env": {
+        "JAVA_HOME": "C:\\java\\jdk-21.0.13.1+2"
+      }
+    },
+    {
+      "name": "TP7 - Ex 2 : Iris (Arbre de décision)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/tp7_spark_mlib/ex2_iris_decision_tree.py",
+      "console": "integratedTerminal",
+      "env": {
+        "JAVA_HOME": "C:\\java\\jdk-21.0.13.1+2"
+      }
+    },
+    {
+      "name": "TP7 - Ex 3 : Iris (Régression logistique)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/tp7_spark_mlib/ex3_iris_logistic_regression.py",
+      "console": "integratedTerminal",
+      "env": {
+        "JAVA_HOME": "C:\\java\\jdk-21.0.13.1+2"
+      }
+    },
+    {
+      "name": "Python : Fichier actif",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "console": "integratedTerminal",
+      "env": {
+        "JAVA_HOME": "C:\\java\\jdk-21.0.13.1+2"
+      }
+    }
+  ]
+}

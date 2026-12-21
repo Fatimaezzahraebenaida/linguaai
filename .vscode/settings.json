@@ -1,0 +1,6 @@
+{
+  "python.defaultInterpreterPath": "C:\\Users\\info\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+  "terminal.integrated.env.windows": {
+    "JAVA_HOME": "C:\\java\\jdk-21.0.13.1+2"
+  }
+}
