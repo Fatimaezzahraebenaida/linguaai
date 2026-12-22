@@ -1059,6 +1059,33 @@
       return order[bestIdx] || 'A1';
     },
 
+    /* Levels really reached in a language: every lesson of the level is done, or at
+       least 70% on 5+ quiz questions of that level. The placement test alone is not enough. */
+    getReachedLevels(user, lang) {
+      const curriculum = window.LinguaData?.curriculum?.[lang] || [];
+      const completedIds = new Set((user.completedLessons || []).filter(l => l.lang === lang).map(l => l.id));
+      const quizHist = (user.quizHistory || []).filter(q => q.lang === lang);
+
+      return ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(level => {
+        const lessons = curriculum.filter(l => l.level === level);
+        const lessonsCompleted = lessons.filter(l => completedIds.has(l.id)).length;
+        const stats = quizHist.map(q => q.byLevel?.[level]).filter(Boolean);
+        const questions = stats.reduce((s, x) => s + (x.total || 0), 0);
+        const correct = stats.reduce((s, x) => s + (x.correct || 0), 0);
+        const finalScore = questions ? Math.round((correct / questions) * 1000) / 10 : 0;
+        const lessonsDone = lessons.length > 0 && lessonsCompleted === lessons.length;
+        return {
+          level,
+          reached: lessonsDone || (questions >= 5 && finalScore >= 70),
+          lessonsCompleted,
+          totalLessons: lessons.length,
+          exercisesCompleted: questions,
+          finalScore,
+          progressPercent: lessons.length ? Math.round((lessonsCompleted / lessons.length) * 100) : 0
+        };
+      }).filter(l => l.reached);
+    },
+
     getLanguageCertMetrics(lang) {
       const user = this.getCurrentUser();
       if (!user) return null;
@@ -1109,6 +1136,14 @@
       if (!supported.includes(lang)) return null;
       const metrics = this.getLanguageCertMetrics(lang);
       if (!metrics) return null;
+      // One certificate per level reached, then the existing full-course evaluation
+      for (const { reached, ...levelMetrics } of this.getReachedLevels(this.getCurrentUser(), lang)) {
+        await this._requestCertificate({ ...metrics, ...levelMetrics, levelReached: true });
+      }
+      return this._requestCertificate(metrics);
+    },
+
+    async _requestCertificate(metrics) {
       try {
         const res = await fetch('/api/certificates/evaluate', {
           method: 'POST',

@@ -8,6 +8,7 @@ A4 landscape PDF generator, notifications, and admin controls.
 import math
 import os
 import sqlite3
+import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,6 +22,8 @@ PDF_DIR = BASE_DIR / "certificates_pdf"
 PDF_DIR.mkdir(parents=True, exist_ok=True)
 
 CERT_LANGUAGES = {"fr", "en", "ar", "es", "it", "pt"}
+CERT_LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
+_ISSUE_LOCK = threading.Lock()  # two simultaneous requests must not issue twice
 
 LANG_LABELS = {
     "fr": {"fr": "Français", "en": "French", "es": "Francés", "it": "Francese", "pt": "Francês", "ar": "الفرنسية"},
@@ -464,17 +467,28 @@ def _load_font(size: int, bold: bool = False, italic: bool = False) -> ImageFont
         else:
             candidates += [win_fonts / "georgia.ttf", win_fonts / "arial.ttf", win_fonts / "calibri.ttf"]
     else:
+        style = " ".join(name for name, on in (("Bold", bold), ("Italic", italic)) if on)
         candidates += [
+            Path("/System/Library/Fonts/Supplemental") / f"Georgia {style}.ttf".replace(" .", "."),
             Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"),
             Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
         ]
+    try:  # fonts shipped with reportlab: accents are available on any system
+        import reportlab
+        vera = {(True, True): "VeraBI", (True, False): "VeraBd", (False, True): "VeraIt"}.get((bold, italic), "Vera")
+        candidates.append(Path(reportlab.__file__).parent / "fonts" / f"{vera}.ttf")
+    except ImportError:
+        pass
     for path in candidates:
         if path.is_file():
             try:
                 return ImageFont.truetype(str(path), size=size)
             except Exception:
                 continue
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:  # Pillow < 10.1
+        return ImageFont.load_default()
 
 
 def generate_certificate_pdf(cert: Dict[str, Any], display_lang: str = "fr", verify_base_url: str = "http://localhost:3000") -> str:
@@ -537,6 +551,10 @@ def generate_certificate_pdf(cert: Dict[str, Any], display_lang: str = "fr", ver
     issued_date = cert["issued_at"][:10]
     draw.text((lx, 250), f"{txt['issued_at']} : {issued_date}", font=f_small, fill=muted)
     full_name = f"{cert['first_name']} {cert['last_name']}".strip()
+    name_size = 74
+    while name_size > 28 and draw.textlength(full_name, font=f_name) > rib_x1 - lx - 40:
+        name_size -= 4
+        f_name = _load_font(name_size, bold=True, italic=True)
     draw.text((lx, 305), full_name, font=f_name, fill=peachy)
 
     # Statement & Course + Achieved Level
@@ -546,7 +564,15 @@ def generate_certificate_pdf(cert: Dict[str, Any], display_lang: str = "fr", ver
     # Practice & Tests Summary Box
     draw.rectangle([lx, 575, 1140, 680], fill=beige_box, outline=gold, width=2)
     summary_1 = f"{cert['active_days']} {txt['days']}  ·  {cert['lessons_completed']} lecons  ·  {cert['exercises_completed']} exercices"
-    summary_2 = f"{txt['final_score']} : {round(cert['final_score'])}%  ·  {txt['progress']} : {round(cert['progress_percent'])}%"
+    # A level can be reached by lessons only or by quizzes only: leave out the empty measure
+    summary_2 = "  ·  ".join(
+        f"{label} : {round(value)}%"
+        for label, value in (
+            (txt["final_score"], cert["final_score"]),
+            (txt["progress"], cert["progress_percent"]),
+        )
+        if value
+    )
     draw.text((lx + 24, 594), summary_1, font=f_meta, fill=navy)
     draw.text((lx + 24, 634), summary_2, font=f_meta, fill=peachy)
 
@@ -578,7 +604,7 @@ def generate_certificate_pdf(cert: Dict[str, Any], display_lang: str = "fr", ver
     bb_br = draw.textbbox((0, 0), "LinguaAI", font=_load_font(42, bold=True, italic=True))
     draw.text((seal_cx - (bb_br[2] - bb_br[0]) // 2, seal_cy - 24), "LinguaAI", font=_load_font(42, bold=True, italic=True), fill=peachy)
 
-    bot_seal = f"{round(cert['final_score'])}% · {cert['active_days']}J"
+    bot_seal = f"{round(cert['final_score'] or cert['progress_percent'])}% · {cert['active_days']}J"
     bb_bs = draw.textbbox((0, 0), bot_seal, font=f_small)
     draw.text((seal_cx - (bb_bs[2] - bb_bs[0]) // 2, seal_cy + 44), bot_seal, font=f_small, fill=muted)
 
@@ -642,7 +668,9 @@ def evaluate_and_issue(payload: Dict[str, Any]) -> Dict[str, Any]:
     exercises_ok = exercises_completed >= min_ex
 
     # Must validate BOTH time/progress AND skills (score + exercises + lessons)
-    eligible = days_ok and prog_ok and score_ok and lessons_ok and exercises_ok
+    # or have reached a CEFR level: one certificate per level.
+    level_reached = payload.get("levelReached") is True and level in CERT_LEVELS
+    eligible = level_reached or (days_ok and prog_ok and score_ok and lessons_ok and exercises_ok)
 
     criteria_status = {
         "activeDays": {"current": active_days, "required": min_days, "met": days_ok},
@@ -652,7 +680,7 @@ def evaluate_and_issue(payload: Dict[str, Any]) -> Dict[str, Any]:
         "exercisesCompleted": {"current": exercises_completed, "required": min_ex, "met": exercises_ok},
     }
 
-    with get_conn() as conn:
+    with _ISSUE_LOCK, get_conn() as conn:
         existing = conn.execute(
             "SELECT * FROM certificates WHERE student_id = ? AND language = ? AND level = ?",
             (student_id, language, level),
@@ -718,10 +746,12 @@ def evaluate_and_issue(payload: Dict[str, Any]) -> Dict[str, Any]:
 
         lang_fr = LANG_LABELS.get(language, {}).get("fr", language.upper())
         notif_title = "Nouveau certificat obtenu !"
-        notif_msg = (
-            f"Félicitations {first_name} ! Vous avez terminé votre formation en {lang_fr} "
-            f"et obtenu le niveau {level}. Votre certificat est maintenant disponible."
+        achievement = (
+            f"Vous avez atteint le niveau {level} en {lang_fr}."
+            if level_reached
+            else f"Vous avez terminé votre formation en {lang_fr} et obtenu le niveau {level}."
         )
+        notif_msg = f"Félicitations {first_name} ! {achievement} Votre certificat est maintenant disponible."
         conn.execute(
             """
             INSERT INTO notifications (student_id, title, message, certificate_uid, is_read, created_at)

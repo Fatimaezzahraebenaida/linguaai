@@ -47,6 +47,7 @@
       adminBtn: 'Espace Administrateur',
       validLabel: 'Valide',
       revokedLabel: 'Révoqué',
+      levelRule: 'Un certificat est délivré à chaque niveau atteint : toutes les leçons du niveau terminées, ou au moins 70 % de bonnes réponses sur 5 questions de quiz ou plus. Le certificat de fin de formation suit les critères ci-dessous.',
       criteriaPrefix: 'Critères configurés :',
       allLessonsReq: 'Toutes les leçons terminées',
       oneLessonReq: 'Au moins 1 leçon',
@@ -112,6 +113,7 @@
       adminBtn: 'Admin Console',
       validLabel: 'Valid',
       revokedLabel: 'Revoked',
+      levelRule: 'You earn a certificate for each level you reach: all lessons of the level completed, or at least 70% correct on 5 or more quiz questions. The full-course certificate follows the criteria below.',
       criteriaPrefix: 'Configured criteria:',
       allLessonsReq: 'All lessons completed',
       oneLessonReq: 'At least 1 lesson',
@@ -177,6 +179,7 @@
       adminBtn: 'Espacio Administrador',
       validLabel: 'Válido',
       revokedLabel: 'Revocado',
+      levelRule: 'Obtienes un certificado por cada nivel alcanzado: todas las lecciones del nivel completadas, o al menos un 70 % de aciertos en 5 o más preguntas de quiz. El certificado final sigue los criterios siguientes.',
       criteriaPrefix: 'Criterios configurados:',
       allLessonsReq: 'Todas las lecciones completadas',
       oneLessonReq: 'Al menos 1 lección',
@@ -216,6 +219,7 @@
     },
     ar: {
       pageTitle: 'شهاداتي',
+      levelRule: 'تحصل على شهادة عند بلوغ كل مستوى: إكمال جميع دروس المستوى، أو 70% على الأقل من الإجابات الصحيحة في 5 أسئلة اختبار أو أكثر. أما شهادة نهاية التكوين فتتبع الشروط أدناه.',
       pageSub: 'تابع تقدمك وحمّل شهاداتك الرسمية من منصة LinguaAI.',
       emptyMsg: 'لم تحصل على أي شهادة بعد. واصل التعلم لفتح أول شهادة لك!',
       progressTitle: 'شروط الحصول على الشهادة',
@@ -361,10 +365,10 @@
               <span><strong>${cert.lessons_completed || 0}</strong> leçons</span>
               <span>·</span>
               <span><strong>${cert.exercises_completed || 0}</strong> exercices</span>
-              <span>·</span>
-              <span>${c.finalScore} : <strong>${Math.round(cert.final_score)} %</strong></span>
-              <span>·</span>
-              <span>${c.progress} : <strong>${Math.round(cert.progress_percent)} %</strong></span>
+              ${cert.final_score ? `<span>·</span>
+              <span>${c.finalScore} : <strong>${Math.round(cert.final_score)} %</strong></span>` : ''}
+              ${cert.progress_percent ? `<span>·</span>
+              <span>${c.progress} : <strong>${Math.round(cert.progress_percent)} %</strong></span>` : ''}
             </div>
 
             <div class="cert-sig-block">
@@ -383,7 +387,7 @@
                 <div class="cert-official-seal-ring">
                   <span class="cert-seal-top-txt">LINGUAAI · ${cert.level}</span>
                   <span class="cert-seal-center-brand">LinguaAI</span>
-                  <span class="cert-seal-bot-txt">${Math.round(cert.final_score)}% · ${cert.active_days}J</span>
+                  <span class="cert-seal-bot-txt">${Math.round(cert.final_score || cert.progress_percent)}% · ${cert.active_days}J</span>
                 </div>
               </div>
             </div>
@@ -632,6 +636,7 @@
         <!-- Requirements Progress per Studied Language -->
         <div class="card">
           <h2 style="font-size:var(--text-xl);margin-bottom:var(--space-2)">${c.progressTitle}</h2>
+          <p style="font-size:var(--text-sm);color:var(--text-secondary);margin-bottom:var(--space-3)">${c.levelRule}</p>
           <p style="font-size:var(--text-xs);color:var(--text-muted);margin-bottom:var(--space-6)">
             ${c.criteriaPrefix} ${settings.min_active_days} ${c.daysUnit} min. · ${settings.min_progress_percent}% ${c.progress} · ${settings.min_final_score}% ${c.finalScore} · ${settings.require_all_lessons ? c.allLessonsReq : c.oneLessonReq} · ${settings.min_exercises} ${c.exercisesDoneLbl} min.
           </p>
