@@ -1,0 +1,18 @@
+[tool.black]
+line-length = 88
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# Code antérieur au TP : longues phrases pédagogiques que l'on ne coupe pas.
+"server.py" = ["E501", "E741"]
+"cert_service.py" = ["E501", "E741"]
+"tutor_*.py" = ["E501", "E741"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

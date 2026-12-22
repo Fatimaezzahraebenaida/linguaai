@@ -15,3 +15,19 @@ tools/
 tp7_spark_mlib/
 tp7_spark_mlib.zip
 tp_jmeter/
+
+# TP MLOps
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+pytest-report.xml
+mlflow.db
+mlruns/
+mlartifacts/
+model.joblib
+results.jtl
+jmeter-report/
+api.log
+release/

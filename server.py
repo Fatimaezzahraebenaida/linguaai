@@ -428,6 +428,10 @@ _CHAR_BOOSTS = {
 }
 
 
+# Set by app/main.py: trained model returning a language code, or None when unsure.
+language_predictor = None
+
+
 def detect_language(text: str, fallback: str = "fr") -> str:
     """Detect the language of `text` among the 6 supported languages (fr, en, ar, it, pt, es)."""
     if not text or not text.strip():
@@ -439,6 +443,11 @@ def detect_language(text: str, fallback: str = "fr") -> str:
         len(clean) > 0 and arabic_chars / max(len(clean), 1) > 0.2
     ):
         return "ar"
+
+    if language_predictor:
+        predicted = language_predictor(clean)
+        if predicted:
+            return predicted
 
     lower = clean.lower()
     tokens = re.findall(r"[a-zà-öø-ÿ']+", lower)

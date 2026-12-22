@@ -1,0 +1,99 @@
+# Corpus parallèle rédigé pour ce projet : fr | en | es | it | pt | ar
+Je m'appelle Sara et j'ai vingt ans. | My name is Sara and I am twenty years old. | Me llamo Sara y tengo veinte años. | Mi chiamo Sara e ho vent'anni. | Chamo-me Sara e tenho vinte anos. | اسمي سارة وعمري عشرون سنة.
+Où habites-tu ? | Where do you live? | ¿Dónde vives? | Dove abiti? | Onde moras? | أين تسكن؟
+J'habite dans une petite ville près de la mer. | I live in a small town near the sea. | Vivo en una ciudad pequeña cerca del mar. | Abito in una piccola città vicino al mare. | Moro numa cidade pequena perto do mar. | أسكن في مدينة صغيرة قرب البحر.
+Mon frère travaille à l'hôpital. | My brother works at the hospital. | Mi hermano trabaja en el hospital. | Mio fratello lavora in ospedale. | O meu irmão trabalha no hospital. | أخي يعمل في المستشفى.
+Ma sœur étudie la médecine à l'université. | My sister studies medicine at university. | Mi hermana estudia medicina en la universidad. | Mia sorella studia medicina all'università. | A minha irmã estuda medicina na universidade. | أختي تدرس الطب في الجامعة.
+Hier, je suis allé au marché avec ma mère. | Yesterday I went to the market with my mother. | Ayer fui al mercado con mi madre. | Ieri sono andato al mercato con mia madre. | Ontem fui ao mercado com a minha mãe. | ذهبت أمس إلى السوق مع أمي.
+Demain, nous allons voyager en train. | Tomorrow we are going to travel by train. | Mañana vamos a viajar en tren. | Domani viaggeremo in treno. | Amanhã vamos viajar de comboio. | غداً سنسافر بالقطار.
+Il fait très froid aujourd'hui. | It is very cold today. | Hoy hace mucho frío. | Oggi fa molto freddo. | Hoje está muito frio. | الجو بارد جداً اليوم.
+J'aime lire des livres le soir. | I like reading books in the evening. | Me gusta leer libros por la noche. | Mi piace leggere libri la sera. | Gosto de ler livros à noite. | أحب قراءة الكتب في المساء.
+Je ne comprends pas cette phrase. | I don't understand this sentence. | No entiendo esta frase. | Non capisco questa frase. | Não entendo esta frase. | لا أفهم هذه الجملة.
+Peux-tu répéter plus lentement ? | Can you repeat more slowly? | ¿Puedes repetir más despacio? | Puoi ripetere più lentamente? | Podes repetir mais devagar? | هل يمكنك أن تعيد ببطء؟
+Combien coûte ce billet ? | How much does this ticket cost? | ¿Cuánto cuesta este billete? | Quanto costa questo biglietto? | Quanto custa este bilhete? | كم ثمن هذه التذكرة؟
+Je voudrais un café et un verre d'eau. | I would like a coffee and a glass of water. | Quisiera un café y un vaso de agua. | Vorrei un caffè e un bicchiere d'acqua. | Queria um café e um copo de água. | أريد قهوة وكأس ماء.
+Le restaurant est fermé le lundi. | The restaurant is closed on Mondays. | El restaurante está cerrado los lunes. | Il ristorante è chiuso il lunedì. | O restaurante está fechado às segundas-feiras. | المطعم مغلق يوم الاثنين.
+Mes parents sont très gentils. | My parents are very kind. | Mis padres son muy amables. | I miei genitori sono molto gentili. | Os meus pais são muito simpáticos. | والداي لطيفان جداً.
+Elle a deux enfants et un chien. | She has two children and a dog. | Ella tiene dos hijos y un perro. | Lei ha due figli e un cane. | Ela tem dois filhos e um cão. | لديها طفلان وكلب.
+Nous avons mangé du poisson hier soir. | We ate fish last night. | Anoche comimos pescado. | Ieri sera abbiamo mangiato il pesce. | Ontem à noite comemos peixe. | أكلنا السمك ليلة أمس.
+Je me lève tous les jours à sept heures. | I get up every day at seven o'clock. | Me levanto todos los días a las siete. | Mi alzo ogni giorno alle sette. | Levanto-me todos os dias às sete horas. | أستيقظ كل يوم في الساعة السابعة.
+Le train part dans dix minutes. | The train leaves in ten minutes. | El tren sale dentro de diez minutos. | Il treno parte tra dieci minuti. | O comboio parte dentro de dez minutos. | يغادر القطار بعد عشر دقائق.
+Est-ce que tu parles arabe ? | Do you speak Arabic? | ¿Hablas árabe? | Parli arabo? | Falas árabe? | هل تتكلم العربية؟
+Je parle un peu, mais je veux m'améliorer. | I speak a little, but I want to improve. | Hablo un poco, pero quiero mejorar. | Parlo un po', ma voglio migliorare. | Falo um pouco, mas quero melhorar. | أتكلم قليلاً، لكنني أريد أن أتحسن.
+Ce film était vraiment intéressant. | This film was really interesting. | Esta película fue muy interesante. | Questo film era davvero interessante. | Este filme foi mesmo interessante. | كان هذا الفيلم ممتعاً حقاً.
+J'ai oublié mes clés à la maison. | I forgot my keys at home. | Olvidé mis llaves en casa. | Ho dimenticato le chiavi a casa. | Esqueci-me das chaves em casa. | نسيت مفاتيحي في البيت.
+Il pleut depuis ce matin. | It has been raining since this morning. | Llueve desde esta mañana. | Piove da stamattina. | Chove desde esta manhã. | تمطر منذ الصباح.
+Pourquoi apprends-tu cette langue ? | Why are you learning this language? | ¿Por qué aprendes este idioma? | Perché impari questa lingua? | Porque aprendes esta língua? | لماذا تتعلم هذه اللغة؟
+Parce que je veux trouver un bon travail. | Because I want to find a good job. | Porque quiero encontrar un buen trabajo. | Perché voglio trovare un buon lavoro. | Porque quero encontrar um bom emprego. | لأنني أريد أن أجد عملاً جيداً.
+La bibliothèque est à côté de l'école. | The library is next to the school. | La biblioteca está al lado de la escuela. | La biblioteca è accanto alla scuola. | A biblioteca fica ao lado da escola. | المكتبة بجانب المدرسة.
+Tournez à gauche puis continuez tout droit. | Turn left and then go straight on. | Gire a la izquierda y siga todo recto. | Giri a sinistra e poi vada sempre dritto. | Vire à esquerda e siga em frente. | انعطف يساراً ثم واصل السير إلى الأمام.
+Je suis fatigué parce que j'ai mal dormi. | I am tired because I slept badly. | Estoy cansado porque dormí mal. | Sono stanco perché ho dormito male. | Estou cansado porque dormi mal. | أنا متعب لأنني لم أنم جيداً.
+Mon ami joue au football tous les samedis. | My friend plays football every Saturday. | Mi amigo juega al fútbol todos los sábados. | Il mio amico gioca a calcio ogni sabato. | O meu amigo joga futebol todos os sábados. | صديقي يلعب كرة القدم كل يوم سبت.
+Quelle heure est-il ? | What time is it? | ¿Qué hora es? | Che ore sono? | Que horas são? | كم الساعة الآن؟
+La maison est grande et lumineuse. | The house is big and bright. | La casa es grande y luminosa. | La casa è grande e luminosa. | A casa é grande e luminosa. | البيت كبير ومضيء.
+Si j'avais le temps, je voyagerais davantage. | If I had time, I would travel more. | Si tuviera tiempo, viajaría más. | Se avessi tempo, viaggerei di più. | Se tivesse tempo, viajava mais. | لو كان لدي وقت لسافرت أكثر.
+Il faut que tu fasses tes devoirs. | You have to do your homework. | Tienes que hacer los deberes. | Devi fare i compiti. | Tens de fazer os trabalhos de casa. | يجب أن تنجز واجباتك.
+Cette voiture est plus rapide que la mienne. | This car is faster than mine. | Este coche es más rápido que el mío. | Questa macchina è più veloce della mia. | Este carro é mais rápido do que o meu. | هذه السيارة أسرع من سيارتي.
+Bonne chance pour ton examen ! | Good luck with your exam! | ¡Buena suerte en tu examen! | In bocca al lupo per l'esame! | Boa sorte no teu exame! | حظاً سعيداً في امتحانك!
+Merci beaucoup pour votre aide. | Thank you very much for your help. | Muchas gracias por su ayuda. | Grazie mille per il suo aiuto. | Muito obrigado pela sua ajuda. | شكراً جزيلاً على مساعدتكم.
+Je cherche la gare, s'il vous plaît. | I am looking for the station, please. | Busco la estación, por favor. | Cerco la stazione, per favore. | Procuro a estação, por favor. | أبحث عن المحطة من فضلك.
+Avez-vous une chambre pour deux nuits ? | Do you have a room for two nights? | ¿Tiene una habitación para dos noches? | Avete una camera per due notti? | Tem um quarto para duas noites? | هل لديكم غرفة لليلتين؟
+Le médecin m'a donné un médicament. | The doctor gave me some medicine. | El médico me dio un medicamento. | Il medico mi ha dato una medicina. | O médico deu-me um medicamento. | أعطاني الطبيب دواءً.
+Nous regardons la télévision ensemble. | We watch television together. | Vemos la televisión juntos. | Guardiamo la televisione insieme. | Vemos televisão juntos. | نشاهد التلفاز معاً.
+Les étudiants écoutent le professeur. | The students are listening to the teacher. | Los estudiantes escuchan al profesor. | Gli studenti ascoltano il professore. | Os estudantes ouvem o professor. | يستمع الطلاب إلى الأستاذ.
+J'ai envoyé un message à mon patron. | I sent a message to my boss. | Envié un mensaje a mi jefe. | Ho mandato un messaggio al mio capo. | Enviei uma mensagem ao meu chefe. | أرسلت رسالة إلى مديري.
+La réunion commence à neuf heures et demie. | The meeting starts at half past nine. | La reunión empieza a las nueve y media. | La riunione comincia alle nove e mezza. | A reunião começa às nove e meia. | يبدأ الاجتماع في التاسعة والنصف.
+Elle porte une robe rouge et des chaussures noires. | She is wearing a red dress and black shoes. | Lleva un vestido rojo y zapatos negros. | Indossa un vestito rosso e scarpe nere. | Ela usa um vestido vermelho e sapatos pretos. | ترتدي فستاناً أحمر وحذاءً أسود.
+Je n'ai jamais visité ce pays. | I have never visited this country. | Nunca he visitado este país. | Non ho mai visitato questo paese. | Nunca visitei este país. | لم أزر هذا البلد أبداً.
+As-tu déjà mangé du couscous ? | Have you ever eaten couscous? | ¿Has comido cuscús alguna vez? | Hai mai mangiato il cuscus? | Já comeste cuscuz? | هل أكلت الكسكس من قبل؟
+Les fruits sont bons pour la santé. | Fruit is good for your health. | La fruta es buena para la salud. | La frutta fa bene alla salute. | A fruta faz bem à saúde. | الفواكه مفيدة للصحة.
+Je préfère le thé au café. | I prefer tea to coffee. | Prefiero el té al café. | Preferisco il tè al caffè. | Prefiro chá a café. | أفضل الشاي على القهوة.
+Il y a beaucoup de monde dans la rue. | There are a lot of people in the street. | Hay mucha gente en la calle. | C'è molta gente per strada. | Há muita gente na rua. | هناك الكثير من الناس في الشارع.
+Mon téléphone ne fonctionne plus. | My phone doesn't work any more. | Mi teléfono ya no funciona. | Il mio telefono non funziona più. | O meu telemóvel já não funciona. | هاتفي لم يعد يعمل.
+Nous devons protéger la nature. | We must protect nature. | Debemos proteger la naturaleza. | Dobbiamo proteggere la natura. | Devemos proteger a natureza. | يجب أن نحمي الطبيعة.
+Cet exercice est trop difficile pour moi. | This exercise is too difficult for me. | Este ejercicio es demasiado difícil para mí. | Questo esercizio è troppo difficile per me. | Este exercício é demasiado difícil para mim. | هذا التمرين صعب جداً بالنسبة لي.
+Explique-moi la règle encore une fois. | Explain the rule to me once again. | Explícame la regla otra vez. | Spiegami la regola ancora una volta. | Explica-me a regra outra vez. | اشرح لي القاعدة مرة أخرى.
+Donne-moi un autre exemple. | Give me another example. | Dame otro ejemplo. | Dammi un altro esempio. | Dá-me outro exemplo. | أعطني مثالاً آخر.
+Corrige ma phrase, s'il te plaît. | Correct my sentence, please. | Corrige mi frase, por favor. | Correggi la mia frase, per favore. | Corrige a minha frase, por favor. | صحح جملتي من فضلك.
+Je voudrais faire un exercice de grammaire. | I would like to do a grammar exercise. | Me gustaría hacer un ejercicio de gramática. | Vorrei fare un esercizio di grammatica. | Gostaria de fazer um exercício de gramática. | أود أن أقوم بتمرين في القواعد.
+Comment dit-on ce mot ? | How do you say this word? | ¿Cómo se dice esta palabra? | Come si dice questa parola? | Como se diz esta palavra? | كيف نقول هذه الكلمة؟
+Quelle est la différence entre ces deux mots ? | What is the difference between these two words? | ¿Cuál es la diferencia entre estas dos palabras? | Qual è la differenza tra queste due parole? | Qual é a diferença entre estas duas palavras? | ما الفرق بين هاتين الكلمتين؟
+Le soleil brille et les oiseaux chantent. | The sun is shining and the birds are singing. | El sol brilla y los pájaros cantan. | Il sole splende e gli uccelli cantano. | O sol brilha e os pássaros cantam. | الشمس مشرقة والطيور تغرد.
+Mon grand-père raconte de belles histoires. | My grandfather tells beautiful stories. | Mi abuelo cuenta historias bonitas. | Mio nonno racconta belle storie. | O meu avô conta histórias bonitas. | جدي يحكي قصصاً جميلة.
+Nous avons gagné le match ! | We won the match! | ¡Ganamos el partido! | Abbiamo vinto la partita! | Ganhámos o jogo! | لقد فزنا بالمباراة!
+Elle apprend à conduire. | She is learning to drive. | Está aprendiendo a conducir. | Sta imparando a guidare. | Ela está a aprender a conduzir. | إنها تتعلم القيادة.
+Le magasin ouvre à huit heures. | The shop opens at eight o'clock. | La tienda abre a las ocho. | Il negozio apre alle otto. | A loja abre às oito horas. | يفتح المتجر في الساعة الثامنة.
+Je suis né au Maroc, mais je vis en France. | I was born in Morocco, but I live in France. | Nací en Marruecos, pero vivo en Francia. | Sono nato in Marocco, ma vivo in Francia. | Nasci em Marrocos, mas vivo em França. | ولدت في المغرب لكنني أعيش في فرنسا.
+Quel est ton plat préféré ? | What is your favourite dish? | ¿Cuál es tu plato favorito? | Qual è il tuo piatto preferito? | Qual é o teu prato favorito? | ما هو طبقك المفضل؟
+Ils ont acheté une nouvelle maison. | They have bought a new house. | Han comprado una casa nueva. | Hanno comprato una casa nuova. | Eles compraram uma casa nova. | لقد اشتروا بيتاً جديداً.
+Fermez la porte, il y a du vent. | Close the door, it is windy. | Cierre la puerta, hace viento. | Chiudete la porta, c'è vento. | Feche a porta, está vento. | أغلقوا الباب، هناك ريح.
+Je pense que tu as raison. | I think you are right. | Creo que tienes razón. | Penso che tu abbia ragione. | Acho que tens razão. | أظن أنك على حق.
+À mon avis, c'est une mauvaise idée. | In my opinion, it is a bad idea. | En mi opinión, es una mala idea. | Secondo me è una cattiva idea. | Na minha opinião, é uma má ideia. | في رأيي هذه فكرة سيئة.
+Nous cuisinons ensemble le dimanche. | We cook together on Sundays. | Cocinamos juntos los domingos. | Cuciniamo insieme la domenica. | Cozinhamos juntos aos domingos. | نطبخ معاً يوم الأحد.
+Le chat dort sur le canapé. | The cat is sleeping on the sofa. | El gato duerme en el sofá. | Il gatto dorme sul divano. | O gato dorme no sofá. | القطة نائمة على الأريكة.
+Attendez-moi devant l'entrée. | Wait for me in front of the entrance. | Espérenme delante de la entrada. | Aspettatemi davanti all'ingresso. | Esperem por mim em frente à entrada. | انتظروني أمام المدخل.
+J'ai besoin d'un nouvel ordinateur. | I need a new computer. | Necesito un ordenador nuevo. | Ho bisogno di un nuovo computer. | Preciso de um computador novo. | أحتاج إلى حاسوب جديد.
+Elle chante très bien. | She sings very well. | Ella canta muy bien. | Lei canta molto bene. | Ela canta muito bem. | إنها تغني بشكل جيد جداً.
+Les vacances commencent la semaine prochaine. | The holidays start next week. | Las vacaciones empiezan la próxima semana. | Le vacanze cominciano la prossima settimana. | As férias começam na próxima semana. | تبدأ العطلة الأسبوع القادم.
+Je n'aime pas attendre. | I don't like waiting. | No me gusta esperar. | Non mi piace aspettare. | Não gosto de esperar. | لا أحب الانتظار.
+Ton cousin est plus grand que toi. | Your cousin is taller than you. | Tu primo es más alto que tú. | Tuo cugino è più alto di te. | O teu primo é mais alto do que tu. | ابن عمك أطول منك.
+Nous avons perdu nos bagages à l'aéroport. | We lost our luggage at the airport. | Perdimos nuestro equipaje en el aeropuerto. | Abbiamo perso i bagagli all'aeroporto. | Perdemos a nossa bagagem no aeroporto. | فقدنا أمتعتنا في المطار.
+Quand j'étais petit, je jouais dehors. | When I was little, I used to play outside. | Cuando era pequeño, jugaba fuera. | Quando ero piccolo, giocavo fuori. | Quando era pequeno, brincava lá fora. | عندما كنت صغيراً كنت ألعب في الخارج.
+Il écrit une lettre à sa grand-mère. | He is writing a letter to his grandmother. | Escribe una carta a su abuela. | Scrive una lettera a sua nonna. | Ele escreve uma carta à avó. | يكتب رسالة إلى جدته.
+Le livre est sur la table. | The book is on the table. | El libro está en la mesa. | Il libro è sul tavolo. | O livro está na mesa. | الكتاب على الطاولة.
+Tu devrais boire plus d'eau. | You should drink more water. | Deberías beber más agua. | Dovresti bere più acqua. | Devias beber mais água. | عليك أن تشرب المزيد من الماء.
+Ils se sont rencontrés à Lisbonne. | They met in Lisbon. | Se conocieron en Lisboa. | Si sono conosciuti a Lisbona. | Conheceram-se em Lisboa. | التقيا في لشبونة.
+Cette ville est célèbre pour ses musées. | This city is famous for its museums. | Esta ciudad es famosa por sus museos. | Questa città è famosa per i suoi musei. | Esta cidade é famosa pelos seus museus. | هذه المدينة مشهورة بمتاحفها.
+Je dois payer la facture aujourd'hui. | I have to pay the bill today. | Tengo que pagar la factura hoy. | Devo pagare la bolletta oggi. | Tenho de pagar a conta hoje. | يجب أن أدفع الفاتورة اليوم.
+Elle a peur des araignées. | She is afraid of spiders. | Le dan miedo las arañas. | Ha paura dei ragni. | Ela tem medo de aranhas. | إنها تخاف من العناكب.
+Le directeur n'est pas encore arrivé. | The manager has not arrived yet. | El director todavía no ha llegado. | Il direttore non è ancora arrivato. | O diretor ainda não chegou. | لم يصل المدير بعد.
+On se retrouve ce soir au cinéma ? | Shall we meet at the cinema tonight? | ¿Nos vemos esta noche en el cine? | Ci vediamo stasera al cinema? | Encontramo-nos esta noite no cinema? | هل نلتقي الليلة في السينما؟
+Je suis content de te voir. | I am happy to see you. | Me alegro de verte. | Sono contento di vederti. | Estou contente por te ver. | أنا سعيد برؤيتك.
+La vie en ville est chère. | Life in the city is expensive. | La vida en la ciudad es cara. | La vita in città è cara. | A vida na cidade é cara. | الحياة في المدينة غالية.
+Il apprend la guitare depuis trois ans. | He has been learning the guitar for three years. | Lleva tres años aprendiendo guitarra. | Studia la chitarra da tre anni. | Ele aprende guitarra há três anos. | يتعلم العزف على القيثارة منذ ثلاث سنوات.
+N'oublie pas ton parapluie. | Don't forget your umbrella. | No olvides tu paraguas. | Non dimenticare l'ombrello. | Não te esqueças do guarda-chuva. | لا تنس مظلتك.
+Nous avons réservé une table pour quatre. | We have booked a table for four. | Hemos reservado una mesa para cuatro. | Abbiamo prenotato un tavolo per quattro. | Reservámos uma mesa para quatro. | حجزنا طاولة لأربعة أشخاص.
+Le ciel est bleu et l'air est pur. | The sky is blue and the air is clean. | El cielo es azul y el aire es puro. | Il cielo è blu e l'aria è pulita. | O céu é azul e o ar é puro. | السماء زرقاء والهواء نقي.
+Je veux devenir ingénieur. | I want to become an engineer. | Quiero ser ingeniero. | Voglio diventare ingegnere. | Quero ser engenheiro. | أريد أن أصبح مهندساً.
+Bonjour, comment allez-vous ? | Hello, how are you? | Hola, ¿cómo está usted? | Buongiorno, come sta? | Bom dia, como está? | مرحباً، كيف حالكم؟
+Au revoir et à bientôt ! | Goodbye and see you soon! | ¡Adiós y hasta pronto! | Arrivederci e a presto! | Adeus e até breve! | إلى اللقاء، أراك قريباً!

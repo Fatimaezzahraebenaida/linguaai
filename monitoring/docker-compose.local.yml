@@ -1,0 +1,33 @@
+# Répétition sans Azure : ajoute l'API en local.
+# docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
+services:
+
+  api:
+
+    image: python:3.11-slim
+
+    working_dir: /srv
+
+    environment:
+      LINGUAAI_DATA_DIR: /data
+      PYTHONDONTWRITEBYTECODE: "1"
+
+    command: >
+      sh -c "pip install -q -r requirements.txt &&
+      python -m uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      - ..:/srv:ro
+      - api_data:/data
+
+  prometheus:
+
+    volumes:
+      - ./prometheus.local.yml:/etc/prometheus/prometheus.yml:ro
+
+volumes:
+
+  api_data:

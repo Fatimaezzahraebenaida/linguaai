@@ -1,0 +1,110 @@
+# Alertes du TP : disponibilité, latence P95 et erreurs serveur
+apiVersion: 1
+groups:
+- orgId: 1
+  name: linguaai
+  folder: LinguaAI
+  interval: 30s
+  rules:
+  - uid: linguaai-down
+    title: Cible indisponible
+    condition: C
+    for: 1m
+    noDataState: Alerting
+    execErrState: Error
+    annotations:
+      summary: L'API LinguaAI ne répond plus à Prometheus.
+    labels:
+      service: linguaai
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: up{job="linguaai-api-azure"}
+        instant: true
+    - refId: C
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 1
+  - uid: linguaai-latency
+    title: Latence élevée
+    condition: C
+    for: 2m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: Le P95 de /predict dépasse 500 ms.
+    labels:
+      service: linguaai
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{handler="/predict"}[5m])))
+        instant: true
+    - refId: C
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0.5
+  - uid: linguaai-errors
+    title: Erreurs serveur
+    condition: C
+    for: 2m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: Plus de 5 % de réponses 5xx sur /predict.
+    labels:
+      service: linguaai
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: 100 * (sum(rate(http_requests_total{handler="/predict", status=~"5.."}[5m])) or vector(0)) / sum(rate(http_requests_total{handler="/predict"}[5m]))
+        instant: true
+    - refId: C
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 5

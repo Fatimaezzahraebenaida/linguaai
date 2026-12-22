@@ -30,6 +30,14 @@ from tutor_knowledge import (
     pick_expl,
     ui,
 )
+from tutor_pedagogy import (
+    EXERCISE_BANK,
+    detect_and_correct_errors,
+    evaluate_exercise_answer,
+    generate_conversational_reply,
+    generate_exercise,
+    social_reply,
+)
 
 
 def _build_ssl_context() -> ssl.SSLContext:
@@ -1775,16 +1783,6 @@ def _handle_wikipedia_general(message: str, detected_lang: str) -> str | None:
     except Exception:
         pass
     return None
-
-
-from tutor_pedagogy import (
-    EXERCISE_BANK,
-    detect_and_correct_errors,
-    evaluate_exercise_answer,
-    generate_conversational_reply,
-    generate_exercise,
-    social_reply,
-)
 
 
 def _handle_exercise_request(

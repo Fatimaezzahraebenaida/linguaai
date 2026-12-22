@@ -1,0 +1,13 @@
+# Même configuration, pour surveiller l'application lancée sur ce poste.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+
+  - job_name: linguaai-api-azure
+
+    metrics_path: /metrics
+
+    static_configs:
+      - targets:
+          - "api:8000"

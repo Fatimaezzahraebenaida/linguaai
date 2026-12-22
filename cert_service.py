@@ -16,8 +16,10 @@ from typing import Any, Dict, List, Optional
 from PIL import Image, ImageDraw, ImageFont
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "linguaai.db"
-PDF_DIR = BASE_DIR / "certificates_pdf"
+# On Azure, LINGUAAI_DATA_DIR points to persistent storage kept between deployments.
+DATA_DIR = Path(os.environ.get("LINGUAAI_DATA_DIR", str(BASE_DIR)))
+DB_PATH = DATA_DIR / "linguaai.db"
+PDF_DIR = DATA_DIR / "certificates_pdf"
 PDF_DIR.mkdir(parents=True, exist_ok=True)
 
 CERT_LANGUAGES = {"fr", "en", "ar", "es", "it", "pt"}
@@ -993,7 +995,7 @@ def get_pdf_file_path(
         rel = generate_certificate_pdf(
             cert, display_lang=display_lang, verify_base_url=verify_base_url
         )
-        full_path = BASE_DIR / rel
+        full_path = DATA_DIR / rel
         return full_path if full_path.is_file() else None
 
 
