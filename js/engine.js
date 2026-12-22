@@ -532,6 +532,17 @@
     },
 
     /* ---- Lessons ---------------------------------------- */
+    /* Keeps one result per lesson exercise: doing it again replaces the previous one */
+    recordExercise(lesson, index, correct) {
+      const user = this.getCurrentUser();
+      if (!user) return;
+      const id = `${lesson.id}_${index}`;
+      user.exerciseHistory = (user.exerciseHistory || []).filter(e => e.id !== id);
+      user.exerciseHistory.push({ id, targetLang: lesson.lang, level: lesson.level, correct, date: Date.now() });
+      this.saveCurrentUser(user);
+      this.evaluateCertificate(lesson.lang);
+    },
+
     completeLesson(lessonId, lang) {
       const user = this.getCurrentUser();
       if (!user) return;
@@ -1024,123 +1035,52 @@
     },
 
     /* ---- Certification System ---------------------------- */
-    computeAchievedLevel(user, lang) {
-      const order = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-      const placementLevel = (user.languageLevels && user.languageLevels[lang]) || 'A1';
-      let bestIdx = Math.max(0, order.indexOf(placementLevel));
-
-      const curriculum = window.LinguaData?.curriculum?.[lang] || [];
-      const completedIds = new Set((user.completedLessons || []).filter(l => l.lang === lang).map(l => l.id));
-      const quizHist = (user.quizHistory || []).filter(q => q.lang === lang);
-
-      // Check highest level where lessons are completed or tests scored >= 70%
-      order.forEach((lv, idx) => {
-        const lvLessons = curriculum.filter(l => l.level === lv);
-        const lvLessonsDone = lvLessons.length > 0 && lvLessons.every(l => completedIds.has(l.id));
-
-        let lvQuizPassed = false;
-        let lvCorrect = 0, lvTotal = 0;
-        quizHist.forEach(q => {
-          const stat = q.byLevel && q.byLevel[lv];
-          if (stat && stat.total > 0) {
-            lvCorrect += stat.correct || 0;
-            lvTotal += stat.total || 0;
-          }
-        });
-        if (lvTotal > 0 && (lvCorrect / lvTotal) * 100 >= 70) {
-          lvQuizPassed = true;
-        }
-
-        if ((lvLessonsDone || lvQuizPassed) && idx > bestIdx) {
-          bestIdx = idx;
-        }
-      });
-
-      return order[bestIdx] || 'A1';
-    },
-
-    /* Levels really reached in a language: every lesson of the level is done, or at
-       least 70% on 5+ quiz questions of that level. The placement test alone is not enough. */
-    getReachedLevels(user, lang) {
-      const curriculum = window.LinguaData?.curriculum?.[lang] || [];
-      const completedIds = new Set((user.completedLessons || []).filter(l => l.lang === lang).map(l => l.id));
-      const quizHist = (user.quizHistory || []).filter(q => q.lang === lang);
-
-      return ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(level => {
-        const lessons = curriculum.filter(l => l.level === level);
-        const lessonsCompleted = lessons.filter(l => completedIds.has(l.id)).length;
-        const stats = quizHist.map(q => q.byLevel?.[level]).filter(Boolean);
-        const questions = stats.reduce((s, x) => s + (x.total || 0), 0);
-        const correct = stats.reduce((s, x) => s + (x.correct || 0), 0);
-        const finalScore = questions ? Math.round((correct / questions) * 1000) / 10 : 0;
-        const lessonsDone = lessons.length > 0 && lessonsCompleted === lessons.length;
-        return {
-          level,
-          reached: lessonsDone || (questions >= 5 && finalScore >= 70),
-          lessonsCompleted,
-          totalLessons: lessons.length,
-          exercisesCompleted: questions,
-          finalScore,
-          progressPercent: lessons.length ? Math.round((lessonsCompleted / lessons.length) * 100) : 0
-        };
-      }).filter(l => l.reached);
-    },
-
+    /* One entry per CEFR level practised in this language, with the exercises done and
+       the score at that level. The server decides which ones deserve a certificate. */
     getLanguageCertMetrics(lang) {
       const user = this.getCurrentUser();
-      if (!user) return null;
+      if (!user) return [];
       const curriculum = window.LinguaData?.curriculum?.[lang] || [];
-      const totalLessons = curriculum.length || 1;
-      const completedLessons = (user.completedLessons || []).filter(l => l.lang === lang).length;
-
+      const completedIds = new Set((user.completedLessons || []).filter(l => l.lang === lang).map(l => l.id));
       const quizHist = (user.quizHistory || []).filter(q => q.lang === lang);
       const exHistory = (user.exerciseHistory || []).filter(e => e.targetLang === lang);
-      const exercisesCompleted = exHistory.length + quizHist.reduce((s, q) => s + (q.total || 0), 0);
-
-      let finalScore = 0;
-      if (quizHist.length > 0) {
-        finalScore = quizHist.reduce((s, q) => s + (q.percentage || 0), 0) / quizHist.length;
-      } else if (exHistory.length > 0) {
-        finalScore = (exHistory.filter(e => e.correct).length / exHistory.length) * 100;
-      }
-
-      const progressPercent = Math.min(100, Math.round((completedLessons / totalLessons) * 100));
-      const activeDays = Math.max(
-        Array.isArray(user.activeDaysDates) ? user.activeDaysDates.length : 0,
-        user.streak || 0,
-        1
-      );
-      const level = this.computeAchievedLevel(user, lang);
+      const placementLevel = user.languageLevels?.[lang] || 'A1';
       const parts = String(user.name || 'Étudiant').trim().split(/\s+/);
-      const firstName = parts[0] || 'Étudiant';
-      const lastName = parts.slice(1).join(' ') || '';
 
-      return {
-        studentId: user.id,
-        firstName,
-        lastName,
-        language: lang,
-        level,
-        activeDays,
-        lessonsCompleted: completedLessons,
-        totalLessons,
-        exercisesCompleted,
-        finalScore: Math.round(finalScore * 10) / 10,
-        progressPercent,
-        displayLang: window.currentLang || user.interfaceLang || 'fr'
-      };
+      const metrics = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(level => {
+        const stats = quizHist.map(q => q.byLevel?.[level]).filter(Boolean);
+        const exercises = exHistory.filter(e => e.level === level);
+        const total = exercises.length + stats.reduce((sum, x) => sum + (x.total || 0), 0);
+        const correct = exercises.filter(e => e.correct).length + stats.reduce((sum, x) => sum + (x.correct || 0), 0);
+        const lessons = curriculum.filter(l => l.level === level);
+        const lessonsCompleted = lessons.filter(l => completedIds.has(l.id)).length;
+        return {
+          studentId: user.id,
+          firstName: parts[0] || 'Étudiant',
+          lastName: parts.slice(1).join(' '),
+          language: lang,
+          level,
+          lessonsCompleted,
+          exercisesCompleted: total,
+          finalScore: total ? Math.round((correct / total) * 1000) / 10 : 0,
+          progressPercent: lessons.length ? Math.round((lessonsCompleted / lessons.length) * 100) : 0,
+          displayLang: window.currentLang || user.interfaceLang || 'fr'
+        };
+      });
+      const practised = metrics.filter(m => m.exercisesCompleted > 0);
+      return practised.length ? practised : metrics.filter(m => m.level === placementLevel);
     },
 
+    /* Requests the certificates and returns the status of each practised level. */
     async evaluateCertificate(lang) {
       const supported = ['fr', 'en', 'ar', 'es', 'it', 'pt'];
-      if (!supported.includes(lang)) return null;
-      const metrics = this.getLanguageCertMetrics(lang);
-      if (!metrics) return null;
-      // One certificate per level reached, then the existing full-course evaluation
-      for (const { reached, ...levelMetrics } of this.getReachedLevels(this.getCurrentUser(), lang)) {
-        await this._requestCertificate({ ...metrics, ...levelMetrics, levelReached: true });
+      if (!supported.includes(lang)) return [];
+      const results = [];
+      for (const metrics of this.getLanguageCertMetrics(lang)) {
+        const data = await this._requestCertificate(metrics);
+        if (data?.criteriaStatus) results.push({ level: metrics.level, ...data });
       }
-      return this._requestCertificate(metrics);
+      return results;
     },
 
     async _requestCertificate(metrics) {
