@@ -19,8 +19,8 @@ from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from tutor_fallback import SSL_CONTEXT, generate_fallback_reply
 import cert_service
+from tutor_fallback import SSL_CONTEXT, generate_fallback_reply
 from tutor_pedagogy import (
     evaluate_exercise_answer,
     evaluate_writing_text,
@@ -74,56 +74,356 @@ _ARABIC_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]")
 
 _LANG_STOPWORDS = {
     "fr": {
-        "je", "tu", "il", "elle", "nous", "vous", "ils", "elles", "le", "la", "les",
-        "un", "une", "des", "du", "de", "et", "est", "sont", "suis", "es", "sommes",
-        "avec", "pour", "dans", "sur", "pas", "ne", "que", "qui", "quoi", "comment",
-        "pourquoi", "quand", "où", "ce", "cette", "ces", "mon", "ma", "mes", "ton",
-        "bonjour", "merci", "salut", "corrige", "conjugue", "explique", "traduis",
-        "phrase", "verbe", "passé", "composé", "imparfait", "différence", "entre",
-        "pouvez", "peux", "veux", "voudrais", "avoir", "être", "faire", "aller",
+        "je",
+        "tu",
+        "il",
+        "elle",
+        "nous",
+        "vous",
+        "ils",
+        "elles",
+        "le",
+        "la",
+        "les",
+        "un",
+        "une",
+        "des",
+        "du",
+        "de",
+        "et",
+        "est",
+        "sont",
+        "suis",
+        "es",
+        "sommes",
+        "avec",
+        "pour",
+        "dans",
+        "sur",
+        "pas",
+        "ne",
+        "que",
+        "qui",
+        "quoi",
+        "comment",
+        "pourquoi",
+        "quand",
+        "où",
+        "ce",
+        "cette",
+        "ces",
+        "mon",
+        "ma",
+        "mes",
+        "ton",
+        "bonjour",
+        "merci",
+        "salut",
+        "corrige",
+        "conjugue",
+        "explique",
+        "traduis",
+        "phrase",
+        "verbe",
+        "passé",
+        "composé",
+        "imparfait",
+        "différence",
+        "entre",
+        "pouvez",
+        "peux",
+        "veux",
+        "voudrais",
+        "avoir",
+        "être",
+        "faire",
+        "aller",
     },
     "en": {
-        "i", "you", "he", "she", "it", "we", "they", "the", "a", "an", "is", "are",
-        "am", "was", "were", "be", "been", "have", "has", "had", "do", "does", "did",
-        "will", "would", "can", "could", "should", "what", "which", "who", "how",
-        "why", "when", "where", "this", "that", "these", "those", "my", "your",
-        "with", "for", "from", "into", "about", "hello", "thanks", "please",
-        "correct", "translate", "explain", "sentence", "word", "verb", "meaning",
-        "difference", "between", "grammar", "improve", "vocabulary",
+        "i",
+        "you",
+        "he",
+        "she",
+        "it",
+        "we",
+        "they",
+        "the",
+        "a",
+        "an",
+        "is",
+        "are",
+        "am",
+        "was",
+        "were",
+        "be",
+        "been",
+        "have",
+        "has",
+        "had",
+        "do",
+        "does",
+        "did",
+        "will",
+        "would",
+        "can",
+        "could",
+        "should",
+        "what",
+        "which",
+        "who",
+        "how",
+        "why",
+        "when",
+        "where",
+        "this",
+        "that",
+        "these",
+        "those",
+        "my",
+        "your",
+        "with",
+        "for",
+        "from",
+        "into",
+        "about",
+        "hello",
+        "thanks",
+        "please",
+        "correct",
+        "translate",
+        "explain",
+        "sentence",
+        "word",
+        "verb",
+        "meaning",
+        "difference",
+        "between",
+        "grammar",
+        "improve",
+        "vocabulary",
     },
     "es": {
-        "yo", "tú", "él", "ella", "nosotros", "vosotros", "ellos", "ellas", "el",
-        "la", "los", "las", "un", "una", "unos", "unas", "y", "o", "es", "son",
-        "soy", "eres", "somos", "estoy", "estás", "está", "estamos", "están",
-        "con", "para", "por", "en", "sobre", "no", "que", "qué", "cómo", "por qué",
-        "cuándo", "dónde", "mi", "tu", "su", "hola", "gracias", "corrige",
-        "conjuga", "explica", "traduce", "frase", "verbo", "puedo", "quiero",
-        "mejorar", "vocabulario", "diferencia", "entre", "también", "pero",
+        "yo",
+        "tú",
+        "él",
+        "ella",
+        "nosotros",
+        "vosotros",
+        "ellos",
+        "ellas",
+        "el",
+        "la",
+        "los",
+        "las",
+        "un",
+        "una",
+        "unos",
+        "unas",
+        "y",
+        "o",
+        "es",
+        "son",
+        "soy",
+        "eres",
+        "somos",
+        "estoy",
+        "estás",
+        "está",
+        "estamos",
+        "están",
+        "con",
+        "para",
+        "por",
+        "en",
+        "sobre",
+        "no",
+        "que",
+        "qué",
+        "cómo",
+        "por qué",
+        "cuándo",
+        "dónde",
+        "mi",
+        "tu",
+        "su",
+        "hola",
+        "gracias",
+        "corrige",
+        "conjuga",
+        "explica",
+        "traduce",
+        "frase",
+        "verbo",
+        "puedo",
+        "quiero",
+        "mejorar",
+        "vocabulario",
+        "diferencia",
+        "entre",
+        "también",
+        "pero",
     },
     "it": {
-        "io", "tu", "lui", "lei", "noi", "voi", "loro", "il", "lo", "la", "i",
-        "gli", "le", "un", "uno", "una", "e", "è", "sono", "sei", "siamo", "siete",
-        "ho", "hai", "ha", "abbiamo", "hanno", "con", "per", "in", "su", "non",
-        "che", "chi", "cosa", "come", "perché", "quando", "dove", "questo",
-        "questa", "mio", "tuo", "ciao", "grazie", "correggi", "coniuga", "spiega",
-        "traduci", "frase", "verbo", "posso", "vorrei", "differenza", "tra", "anche",
+        "io",
+        "tu",
+        "lui",
+        "lei",
+        "noi",
+        "voi",
+        "loro",
+        "il",
+        "lo",
+        "la",
+        "i",
+        "gli",
+        "le",
+        "un",
+        "uno",
+        "una",
+        "e",
+        "è",
+        "sono",
+        "sei",
+        "siamo",
+        "siete",
+        "ho",
+        "hai",
+        "ha",
+        "abbiamo",
+        "hanno",
+        "con",
+        "per",
+        "in",
+        "su",
+        "non",
+        "che",
+        "chi",
+        "cosa",
+        "come",
+        "perché",
+        "quando",
+        "dove",
+        "questo",
+        "questa",
+        "mio",
+        "tuo",
+        "ciao",
+        "grazie",
+        "correggi",
+        "coniuga",
+        "spiega",
+        "traduci",
+        "frase",
+        "verbo",
+        "posso",
+        "vorrei",
+        "differenza",
+        "tra",
+        "anche",
     },
     "pt": {
-        "eu", "tu", "ele", "ela", "nós", "vós", "eles", "elas", "você", "vocês",
-        "o", "a", "os", "as", "um", "uma", "uns", "umas", "e", "é", "são", "sou",
-        "estou", "está", "estamos", "estão", "tenho", "tem", "temos", "com", "para",
-        "por", "em", "no", "na", "não", "que", "quem", "como", "porque", "quando",
-        "onde", "meu", "minha", "seu", "sua", "olá", "obrigado", "obrigada",
-        "corrige", "corrija", "conjuga", "conjugue", "explica", "explique",
-        "traduza", "traduz", "frase", "verbo", "posso", "quero", "diferença", "entre",
+        "eu",
+        "tu",
+        "ele",
+        "ela",
+        "nós",
+        "vós",
+        "eles",
+        "elas",
+        "você",
+        "vocês",
+        "o",
+        "a",
+        "os",
+        "as",
+        "um",
+        "uma",
+        "uns",
+        "umas",
+        "e",
+        "é",
+        "são",
+        "sou",
+        "estou",
+        "está",
+        "estamos",
+        "estão",
+        "tenho",
+        "tem",
+        "temos",
+        "com",
+        "para",
+        "por",
+        "em",
+        "no",
+        "na",
+        "não",
+        "que",
+        "quem",
+        "como",
+        "porque",
+        "quando",
+        "onde",
+        "meu",
+        "minha",
+        "seu",
+        "sua",
+        "olá",
+        "obrigado",
+        "obrigada",
+        "corrige",
+        "corrija",
+        "conjuga",
+        "conjugue",
+        "explica",
+        "explique",
+        "traduza",
+        "traduz",
+        "frase",
+        "verbo",
+        "posso",
+        "quero",
+        "diferença",
+        "entre",
     },
 }
 
 _CHAR_BOOSTS = {
-    "fr": [("ç", 1.5), ("œ", 3), ("æ", 3), ("à", 1.5), ("è", 2), ("ê", 2), ("î", 2), ("ô", 2), ("û", 2), ("ù", 2), ("é", 1)],
-    "es": [("ñ", 4), ("¿", 5), ("¡", 5), ("á", 1), ("é", 0.5), ("í", 1), ("ó", 1), ("ú", 1), ("ü", 1.5)],
+    "fr": [
+        ("ç", 1.5),
+        ("œ", 3),
+        ("æ", 3),
+        ("à", 1.5),
+        ("è", 2),
+        ("ê", 2),
+        ("î", 2),
+        ("ô", 2),
+        ("û", 2),
+        ("ù", 2),
+        ("é", 1),
+    ],
+    "es": [
+        ("ñ", 4),
+        ("¿", 5),
+        ("¡", 5),
+        ("á", 1),
+        ("é", 0.5),
+        ("í", 1),
+        ("ó", 1),
+        ("ú", 1),
+        ("ü", 1.5),
+    ],
     "it": [("ì", 3), ("ò", 3), ("ù", 2), ("à", 1), ("è", 1.5), ("é", 0.5)],
-    "pt": [("ã", 4), ("õ", 4), ("ç", 1.5), ("ê", 1.5), ("á", 1), ("â", 1.5), ("ô", 1.5), ("ó", 1)],
+    "pt": [
+        ("ã", 4),
+        ("õ", 4),
+        ("ç", 1.5),
+        ("ê", 1.5),
+        ("á", 1),
+        ("â", 1.5),
+        ("ô", 1.5),
+        ("ó", 1),
+    ],
     "en": [],
 }
 
@@ -135,7 +435,9 @@ def detect_language(text: str, fallback: str = "fr") -> str:
 
     clean = text.strip()
     arabic_chars = len(_ARABIC_RE.findall(clean))
-    if arabic_chars >= 2 or (len(clean) > 0 and arabic_chars / max(len(clean), 1) > 0.2):
+    if arabic_chars >= 2 or (
+        len(clean) > 0 and arabic_chars / max(len(clean), 1) > 0.2
+    ):
         return "ar"
 
     lower = clean.lower()
@@ -208,7 +510,9 @@ def build_system_prompt(
 ) -> str:
     detected_name = SUPPORTED_LANGUAGES.get(detected_lang, "Français")
     target_name = ALL_PROJECT_LANGUAGES.get(target_lang, target_lang)
-    exp_code = explanation_lang if explanation_lang in SUPPORTED_LANGUAGES else detected_lang
+    exp_code = (
+        explanation_lang if explanation_lang in SUPPORTED_LANGUAGES else detected_lang
+    )
     exp_name = SUPPORTED_LANGUAGES.get(exp_code, detected_name)
 
     scenario_note = ""
@@ -228,7 +532,9 @@ def build_system_prompt(
         if weak:
             parts.append(f"Weak concepts to reinforce: {', '.join(map(str, weak[:5]))}")
         if mistakes:
-            parts.append(f"Recent repeated mistakes: {', '.join(map(str, mistakes[:5]))}")
+            parts.append(
+                f"Recent repeated mistakes: {', '.join(map(str, mistakes[:5]))}"
+            )
         if avg_score is not None:
             parts.append(f"Average exercise score: {avg_score}%")
         if parts:
@@ -316,7 +622,11 @@ _cooldown_until: dict = {}
 def provider_chain() -> list:
     """Preferred provider first, then every other configured one, then the free service."""
     chain = [resolve_provider()]
-    for name, key in (("gemini", "GEMINI_API_KEY"), ("groq", "GROQ_API_KEY"), ("openai", "OPENAI_API_KEY")):
+    for name, key in (
+        ("gemini", "GEMINI_API_KEY"),
+        ("groq", "GROQ_API_KEY"),
+        ("openai", "OPENAI_API_KEY"),
+    ):
         if os.environ.get(key) and name not in chain:
             chain.append(name)
     if "pollinations" not in chain:
@@ -330,7 +640,9 @@ def _models_for(provider: str) -> list:
     return models + [m for m in DEFAULT_MODELS[provider] if m not in models]
 
 
-def ask_llm(system_prompt: str, history: list, message: str, timeout: float) -> tuple[str, str]:
+def ask_llm(
+    system_prompt: str, history: list, message: str, timeout: float
+) -> tuple[str, str]:
     """Try each provider/model within one global time budget. Returns (text, provider)."""
     deadline = time.monotonic() + timeout
     last_error = None
@@ -342,22 +654,32 @@ def ask_llm(system_prompt: str, history: list, message: str, timeout: float) -> 
             if remaining < 2:
                 raise TimeoutError("LLM_TIME_BUDGET_EXCEEDED")
             try:
-                text = _call_provider_text(provider, system_prompt, history, message, remaining, model)
+                text = _call_provider_text(
+                    provider, system_prompt, history, message, remaining, model
+                )
                 if text:
                     return text, provider
                 last_error = ValueError("EMPTY_LLM_RESPONSE")
-            except PermissionError as err:  # quota reached: skip this provider for a while
+            except (
+                PermissionError
+            ) as err:  # quota reached: skip this provider for a while
                 last_error = err
-                _cooldown_until[provider] = time.monotonic() + (45 if provider == "pollinations" else 20)
+                _cooldown_until[provider] = time.monotonic() + (
+                    45 if provider == "pollinations" else 20
+                )
                 break
             except TimeoutError as err:
                 last_error = err
                 break
-            except Exception as err:  # retired/unknown model, bad payload...: try the next model
+            except (
+                Exception
+            ) as err:  # retired/unknown model, bad payload...: try the next model
                 last_error = err
                 if provider == "pollinations":
                     _cooldown_until[provider] = time.monotonic() + 45
-            sys.stderr.write(f"[LinguaAI] {provider}/{model}: {str(last_error)[:200]}\n")
+            sys.stderr.write(
+                f"[LinguaAI] {provider}/{model}: {str(last_error)[:200]}\n"
+            )
     raise last_error or RuntimeError("NO_LLM_AVAILABLE")
 
 
@@ -377,12 +699,16 @@ def _http_post_json(url: str, payload: dict, headers: dict, timeout: float):
         raise TimeoutError(f"API_TIMEOUT_OR_NETWORK: {err}") from err
 
 
-def call_gemini(system_prompt: str, history: list, message: str, timeout: float, model: str) -> str:
+def call_gemini(
+    system_prompt: str, history: list, message: str, timeout: float, model: str
+) -> str:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
 
     contents = []
-    if history and history[0]["role"] == "assistant":  # Gemini expects the user to speak first
+    if (
+        history and history[0]["role"] == "assistant"
+    ):  # Gemini expects the user to speak first
         contents.append({"role": "user", "parts": [{"text": "(start of the lesson)"}]})
     for item in history:
         role = "model" if item["role"] == "assistant" else "user"
@@ -394,7 +720,9 @@ def call_gemini(system_prompt: str, history: list, message: str, timeout: float,
         "contents": contents,
         "generationConfig": {"temperature": 0.6},
     }
-    _, raw = _http_post_json(url, payload, {"Content-Type": "application/json"}, timeout)
+    _, raw = _http_post_json(
+        url, payload, {"Content-Type": "application/json"}, timeout
+    )
     parsed = json.loads(raw)
     candidate = (parsed.get("candidates") or [{}])[0]
     parts = (candidate.get("content") or {}).get("parts") or []
@@ -402,7 +730,14 @@ def call_gemini(system_prompt: str, history: list, message: str, timeout: float,
     return text.strip()
 
 
-def call_openai_compatible(provider: str, system_prompt: str, history: list, message: str, timeout: float, model: str) -> str:
+def call_openai_compatible(
+    provider: str,
+    system_prompt: str,
+    history: list,
+    message: str,
+    timeout: float,
+    model: str,
+) -> str:
     if provider == "groq":
         api_key = os.environ.get("GROQ_API_KEY", "").strip()
         url = "https://api.groq.com/openai/v1/chat/completions"
@@ -426,7 +761,9 @@ def call_openai_compatible(provider: str, system_prompt: str, history: list, mes
     return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
 
 
-def call_pollinations(system_prompt: str, history: list, message: str, timeout: float, model: str) -> str:
+def call_pollinations(
+    system_prompt: str, history: list, message: str, timeout: float, model: str
+) -> str:
     messages = [{"role": "system", "content": system_prompt}]
     messages.extend(history)
     messages.append({"role": "user", "content": message})
@@ -450,16 +787,29 @@ def sanitize_history(raw_history) -> list:
             continue
         role = item.get("role")
         content = item.get("content")
-        if role in {"user", "assistant"} and isinstance(content, str) and content.strip():
+        if (
+            role in {"user", "assistant"}
+            and isinstance(content, str)
+            and content.strip()
+        ):
             cleaned.append({"role": role, "content": content.strip()[:4000]})
     return cleaned
 
 
-def _call_provider_text(provider: str, system_prompt: str, history: list, message: str, timeout: float, model: str) -> str:
+def _call_provider_text(
+    provider: str,
+    system_prompt: str,
+    history: list,
+    message: str,
+    timeout: float,
+    model: str,
+) -> str:
     if provider == "gemini":
         return call_gemini(system_prompt, history, message, timeout, model)
     if provider in {"openai", "groq"}:
-        return call_openai_compatible(provider, system_prompt, history, message, timeout, model)
+        return call_openai_compatible(
+            provider, system_prompt, history, message, timeout, model
+        )
     return call_pollinations(system_prompt, history, message, min(timeout, 15.0), model)
 
 
@@ -471,7 +821,7 @@ def _call_llm_json(system_prompt: str, user_prompt: str, timeout: float) -> dict
             clean = re.sub(r"^```(?:json)?\s*", "", clean)
             clean = re.sub(r"\s*```$", "", clean)
         if not clean.startswith("{") and "{" in clean:
-            clean = clean[clean.index("{"):clean.rindex("}") + 1]
+            clean = clean[clean.index("{") : clean.rindex("}") + 1]
         parsed = json.loads(clean)
         return parsed if isinstance(parsed, dict) else None
     except Exception:
@@ -495,7 +845,9 @@ def generate_tutor_reply(
     student_profile: dict | None = None,
 ) -> dict:
     detected_lang = detect_language(message, fallback=target_lang or "fr")
-    exp_lang = explanation_lang if explanation_lang in SUPPORTED_LANGUAGES else detected_lang
+    exp_lang = (
+        explanation_lang if explanation_lang in SUPPORTED_LANGUAGES else detected_lang
+    )
     system_prompt = build_system_prompt(
         detected_lang,
         target_lang,
@@ -515,7 +867,11 @@ def generate_tutor_reply(
         reply, provider = ask_llm(system_prompt, history, message, timeout)
         error_tags = []
         for found in _TAGS_RE.findall(reply):
-            error_tags += [t.strip().lower().replace(" ", "_") for t in found.split(",") if t.strip()]
+            error_tags += [
+                t.strip().lower().replace(" ", "_")
+                for t in found.split(",")
+                if t.strip()
+            ]
         reply = _TAGS_RE.sub("", reply).strip()
         if not reply:
             raise ValueError("EMPTY_LLM_RESPONSE")
@@ -524,7 +880,11 @@ def generate_tutor_reply(
             "detectedLang": detected_lang,
             "detectedLangName": SUPPORTED_LANGUAGES.get(detected_lang, detected_lang),
             "provider": provider,
-            "errorTags": [t[:40] for t in dict.fromkeys(error_tags) if t not in {"none", "snake_case"}][:5],
+            "errorTags": [
+                t[:40]
+                for t in dict.fromkeys(error_tags)
+                if t not in {"none", "snake_case"}
+            ][:5],
         }
     except Exception:
         fallback_reply, error_tags = generate_fallback_reply(
@@ -583,7 +943,13 @@ class LinguaRequestHandler(SimpleHTTPRequestHandler):
         path = parsed.path
 
         # Protect sensitive backend/env files
-        if path in {"/.env", "/.env.example", "/server.py", "/cert_service.py", "/linguaai.db"} or path.endswith(".env"):
+        if path in {
+            "/.env",
+            "/.env.example",
+            "/server.py",
+            "/cert_service.py",
+            "/linguaai.db",
+        } or path.endswith(".env"):
             self._send_json(HTTPStatus.FORBIDDEN, {"error": "Access denied"})
             return
 
@@ -616,14 +982,18 @@ class LinguaRequestHandler(SimpleHTTPRequestHandler):
         if path == "/api/certificates/pdf":
             uid = (qs.get("uid") or [""])[0].strip()
             display_lang = (qs.get("lang") or ["fr"])[0].strip().lower()
-            pdf_path = cert_service.get_pdf_file_path(uid, display_lang=display_lang, verify_base_url=base_url)
+            pdf_path = cert_service.get_pdf_file_path(
+                uid, display_lang=display_lang, verify_base_url=base_url
+            )
             if not pdf_path or not pdf_path.is_file():
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "PDF_NOT_FOUND"})
                 return
             data = pdf_path.read_bytes()
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", "application/pdf")
-            self.send_header("Content-Disposition", f'attachment; filename="{pdf_path.name}"')
+            self.send_header(
+                "Content-Disposition", f'attachment; filename="{pdf_path.name}"'
+            )
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
@@ -635,7 +1005,10 @@ class LinguaRequestHandler(SimpleHTTPRequestHandler):
             if not student_id:
                 self._send_json(HTTPStatus.OK, {"notifications": []})
                 return
-            self._send_json(HTTPStatus.OK, {"notifications": cert_service.list_notifications(student_id)})
+            self._send_json(
+                HTTPStatus.OK,
+                {"notifications": cert_service.list_notifications(student_id)},
+            )
             return
 
         if path == "/api/admin/certificates":
@@ -643,22 +1016,27 @@ class LinguaRequestHandler(SimpleHTTPRequestHandler):
             language = (qs.get("language") or [""])[0]
             level = (qs.get("level") or [""])[0]
             status = (qs.get("status") or [""])[0]
-            res = cert_service.admin_list_certificates(search=search, language=language, level=level, status=status)
+            res = cert_service.admin_list_certificates(
+                search=search, language=language, level=level, status=status
+            )
             self._send_json(HTTPStatus.OK, res)
             return
 
         if path == "/api/tutor/health":
             provider = resolve_provider()
-            self._send_json(HTTPStatus.OK, {
-                "ok": True,
-                "provider": provider,
-                "configuredKeys": {
-                    "gemini": bool(os.environ.get("GEMINI_API_KEY")),
-                    "openai": bool(os.environ.get("OPENAI_API_KEY")),
-                    "groq": bool(os.environ.get("GROQ_API_KEY")),
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "ok": True,
+                    "provider": provider,
+                    "configuredKeys": {
+                        "gemini": bool(os.environ.get("GEMINI_API_KEY")),
+                        "openai": bool(os.environ.get("OPENAI_API_KEY")),
+                        "groq": bool(os.environ.get("GROQ_API_KEY")),
+                    },
+                    "supportedLanguages": list(SUPPORTED_LANGUAGES.keys()),
                 },
-                "supportedLanguages": list(SUPPORTED_LANGUAGES.keys()),
-            })
+            )
             return
 
         super().do_GET()
@@ -672,23 +1050,32 @@ class LinguaRequestHandler(SimpleHTTPRequestHandler):
             text = str(body.get("message", "") or "").strip()
             fallback = str(body.get("fallback", "fr") or "fr").strip()
             if not text:
-                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "EMPTY_MESSAGE", "message": "Message cannot be empty."})
+                self._send_json(
+                    HTTPStatus.BAD_REQUEST,
+                    {"error": "EMPTY_MESSAGE", "message": "Message cannot be empty."},
+                )
                 return
             lang = detect_language(text, fallback=fallback)
-            self._send_json(HTTPStatus.OK, {
-                "detectedLang": lang,
-                "languageName": SUPPORTED_LANGUAGES.get(lang, lang),
-            })
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "detectedLang": lang,
+                    "languageName": SUPPORTED_LANGUAGES.get(lang, lang),
+                },
+            )
             return
 
         if path == "/api/tutor/chat":
             body = self._read_json_body()
             message = str(body.get("message", "") or "").strip()
             if not message:
-                self._send_json(HTTPStatus.BAD_REQUEST, {
-                    "error": "EMPTY_MESSAGE",
-                    "message": "Message cannot be empty.",
-                })
+                self._send_json(
+                    HTTPStatus.BAD_REQUEST,
+                    {
+                        "error": "EMPTY_MESSAGE",
+                        "message": "Message cannot be empty.",
+                    },
+                )
                 return
 
             target_lang = str(body.get("targetLang", "en") or "en").strip()
@@ -698,8 +1085,14 @@ class LinguaRequestHandler(SimpleHTTPRequestHandler):
             darija_mode = bool(body.get("darijaMode", False))
             mode = str(body.get("mode", "conversation") or "conversation").strip()
             topic = str(body.get("topic", "daily_life") or "daily_life").strip()
-            correction_mode = str(body.get("correctionMode", "immediate") or "immediate").strip()
-            student_profile = body.get("studentProfile") if isinstance(body.get("studentProfile"), dict) else None
+            correction_mode = str(
+                body.get("correctionMode", "immediate") or "immediate"
+            ).strip()
+            student_profile = (
+                body.get("studentProfile")
+                if isinstance(body.get("studentProfile"), dict)
+                else None
+            )
             history = sanitize_history(body.get("history", []))
 
             result = generate_tutor_reply(
@@ -726,12 +1119,17 @@ class LinguaRequestHandler(SimpleHTTPRequestHandler):
             scenario = str(body.get("scenario", "free") or "free").strip()
             explanation_lang = body.get("explanationLang")
             darija_mode = bool(body.get("darijaMode", False))
-            greeting = get_initiation_message(target_lang, user_level, topic, scenario, explanation_lang, darija_mode)
-            self._send_json(HTTPStatus.OK, {
-                "reply": greeting,
-                "targetLang": target_lang,
-                "provider": "pedagogy-engine",
-            })
+            greeting = get_initiation_message(
+                target_lang, user_level, topic, scenario, explanation_lang, darija_mode
+            )
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "reply": greeting,
+                    "targetLang": target_lang,
+                    "provider": "pedagogy-engine",
+                },
+            )
             return
 
         if path == "/api/tutor/exercise":
@@ -739,7 +1137,11 @@ class LinguaRequestHandler(SimpleHTTPRequestHandler):
             target_lang = str(body.get("targetLang", "en") or "en").strip()
             user_level = str(body.get("userLevel", "A1") or "A1").strip()
             ex_type = str(body.get("exerciseType", "auto") or "auto").strip()
-            weak = body.get("weakConcepts") if isinstance(body.get("weakConcepts"), list) else []
+            weak = (
+                body.get("weakConcepts")
+                if isinstance(body.get("weakConcepts"), list)
+                else []
+            )
             topic = str(body.get("topic", "daily_life") or "daily_life").strip()
             exp_lang = str(body.get("explanationLang", "fr") or "fr").strip()
 
@@ -749,21 +1151,31 @@ class LinguaRequestHandler(SimpleHTTPRequestHandler):
                 "type, concept, level, question, options (array, empty if not MCQ), answer, hint, explanation (in "
                 f"{exp_lang}), example."
             )
-            llm_ex = _call_llm_json("You are an expert language exercise generator. Output valid JSON only.", prompt, min(get_timeout(), 12.0))
+            llm_ex = _call_llm_json(
+                "You are an expert language exercise generator. Output valid JSON only.",
+                prompt,
+                min(get_timeout(), 12.0),
+            )
             if llm_ex and llm_ex.get("question") and llm_ex.get("answer"):
                 llm_ex.setdefault("id", f"ex_{target_lang}_llm")
                 llm_ex["targetLang"] = target_lang
                 llm_ex.setdefault("options", [])
-                self._send_json(HTTPStatus.OK, {"exercise": llm_ex, "provider": resolve_provider()})
+                self._send_json(
+                    HTTPStatus.OK, {"exercise": llm_ex, "provider": resolve_provider()}
+                )
                 return
 
             ex = generate_exercise(target_lang, user_level, ex_type, weak, topic)
-            self._send_json(HTTPStatus.OK, {"exercise": ex, "provider": "smart-fallback"})
+            self._send_json(
+                HTTPStatus.OK, {"exercise": ex, "provider": "smart-fallback"}
+            )
             return
 
         if path == "/api/tutor/evaluate-exercise":
             body = self._read_json_body()
-            exercise = body.get("exercise") if isinstance(body.get("exercise"), dict) else {}
+            exercise = (
+                body.get("exercise") if isinstance(body.get("exercise"), dict) else {}
+            )
             user_answer = str(body.get("userAnswer", "") or "").strip()
             exp_lang = str(body.get("explanationLang", "fr") or "fr").strip()
             result = evaluate_exercise_answer(exercise, user_answer, exp_lang)
@@ -782,22 +1194,35 @@ class LinguaRequestHandler(SimpleHTTPRequestHandler):
                 f"Return strictly JSON with keys: title, passage, vocabulary (array of {{word, definition, example, translation in {exp_lang}}}), "
                 "mcqQuestions (array of {question, options, answer, explanation}), openQuestions (array of {question, sampleAnswer})."
             )
-            llm_read = _call_llm_json("You are an expert language teacher. Output valid JSON only.", prompt, min(get_timeout(), 14.0))
+            llm_read = _call_llm_json(
+                "You are an expert language teacher. Output valid JSON only.",
+                prompt,
+                min(get_timeout(), 14.0),
+            )
             if llm_read and llm_read.get("passage") and llm_read.get("mcqQuestions"):
-                self._send_json(HTTPStatus.OK, {"reading": llm_read, "provider": resolve_provider()})
+                self._send_json(
+                    HTTPStatus.OK, {"reading": llm_read, "provider": resolve_provider()}
+                )
                 return
 
             reading = generate_reading_content(target_lang, user_level, topic)
-            self._send_json(HTTPStatus.OK, {"reading": reading, "provider": "smart-fallback"})
+            self._send_json(
+                HTTPStatus.OK, {"reading": reading, "provider": "smart-fallback"}
+            )
             return
 
         if path == "/api/tutor/writing":
             body = self._read_json_body()
             text = str(body.get("text", "") or "").strip()
             if not text:
-                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "EMPTY_TEXT", "message": "Text cannot be empty."})
+                self._send_json(
+                    HTTPStatus.BAD_REQUEST,
+                    {"error": "EMPTY_TEXT", "message": "Text cannot be empty."},
+                )
                 return
-            writing_type = str(body.get("writingType", "paragraph") or "paragraph").strip()
+            writing_type = str(
+                body.get("writingType", "paragraph") or "paragraph"
+            ).strip()
             target_lang = str(body.get("targetLang", "en") or "en").strip()
             user_level = str(body.get("userLevel", "A1") or "A1").strip()
             exp_lang = str(body.get("explanationLang", "fr") or "fr").strip()
@@ -807,13 +1232,24 @@ class LinguaRequestHandler(SimpleHTTPRequestHandler):
                 f"Return strictly JSON with keys: originalText, correctedText, errors (array of {{issue, explanation in {exp_lang}}}), "
                 f"suggestions (array in {exp_lang}), improvedVersion, scores ({{grammar, vocabulary, coherence, overall}} 0-100).\n\nText:\n{text}"
             )
-            llm_eval = _call_llm_json("You are an expert writing tutor. Output valid JSON only.", prompt, min(get_timeout(), 14.0))
+            llm_eval = _call_llm_json(
+                "You are an expert writing tutor. Output valid JSON only.",
+                prompt,
+                min(get_timeout(), 14.0),
+            )
             if llm_eval and llm_eval.get("correctedText"):
-                self._send_json(HTTPStatus.OK, {"evaluation": llm_eval, "provider": resolve_provider()})
+                self._send_json(
+                    HTTPStatus.OK,
+                    {"evaluation": llm_eval, "provider": resolve_provider()},
+                )
                 return
 
-            evaluation = evaluate_writing_text(text, writing_type, target_lang, user_level, exp_lang)
-            self._send_json(HTTPStatus.OK, {"evaluation": evaluation, "provider": "smart-fallback"})
+            evaluation = evaluate_writing_text(
+                text, writing_type, target_lang, user_level, exp_lang
+            )
+            self._send_json(
+                HTTPStatus.OK, {"evaluation": evaluation, "provider": "smart-fallback"}
+            )
             return
 
         if path == "/api/tutor/roleplay-report":
@@ -822,7 +1258,9 @@ class LinguaRequestHandler(SimpleHTTPRequestHandler):
             target_lang = str(body.get("targetLang", "en") or "en").strip()
             user_level = str(body.get("userLevel", "A1") or "A1").strip()
             history = sanitize_history(body.get("history", []))
-            report = generate_roleplay_report_data(scenario, history, target_lang, user_level)
+            report = generate_roleplay_report_data(
+                scenario, history, target_lang, user_level
+            )
             self._send_json(HTTPStatus.OK, {"report": report})
             return
 
@@ -853,9 +1291,13 @@ class LinguaRequestHandler(SimpleHTTPRequestHandler):
             uid = str(body.get("uid", "") or "").strip()
             status = str(body.get("status", "revoked") or "revoked").strip()
             reason = str(body.get("reason", "") or "").strip()
-            cert = cert_service.admin_set_certificate_status(uid, status=status, reason=reason)
+            cert = cert_service.admin_set_certificate_status(
+                uid, status=status, reason=reason
+            )
             if not cert:
-                self._send_json(HTTPStatus.NOT_FOUND, {"error": "CERTIFICATE_NOT_FOUND"})
+                self._send_json(
+                    HTTPStatus.NOT_FOUND, {"error": "CERTIFICATE_NOT_FOUND"}
+                )
                 return
             self._send_json(HTTPStatus.OK, {"ok": True, "certificate": cert})
             return
@@ -869,7 +1311,9 @@ class LinguaRequestHandler(SimpleHTTPRequestHandler):
 def main():
     port = int(os.environ.get("PORT", "8080"))
     server = ThreadingHTTPServer(("0.0.0.0", port), LinguaRequestHandler)
-    print(f"LinguaAI Server listening on http://localhost:{port} (provider: {resolve_provider()})")
+    print(
+        f"LinguaAI Server listening on http://localhost:{port} (provider: {resolve_provider()})"
+    )
     try:
         server.serve_forever()
     except KeyboardInterrupt:

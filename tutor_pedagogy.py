@@ -12,7 +12,12 @@ import random
 import re
 
 from tutor_knowledge import (
-    CORRECTION_RULES, LESSONS, ROLEPLAY_NEXT, SOCIAL, THEMES, pick_expl,
+    CORRECTION_RULES,
+    LESSONS,
+    ROLEPLAY_NEXT,
+    SOCIAL,
+    THEMES,
+    pick_expl,
 )
 
 SUPPORTED_LANGS = ("fr", "en", "es", "it", "pt", "ar")
@@ -168,35 +173,124 @@ ERROR_PATTERNS = {
     # English rules live in tutor_knowledge.CORRECTION_RULES (they handle context and verb forms)
     "en": [],
     "fr": [
-        (r"\bj'?ai\s+allé\b", "j'ai allé → je suis allé(e)", "Le verbe « aller » utilise l'auxiliaire « être » au passé composé.", "Je suis allé(e) au cinéma hier.", "Complétez : « Hier, elle ____ (aller) à l'école. »"),
-        (r"\bje\s+suis\s+faim\b", "je suis faim → j'ai faim", "En français, on utilise le verbe « avoir » (avoir faim, avoir soif, avoir froid).", "J'ai très faim ce matin.", "Complétez : « Nous ____ (avoir) soif. »"),
-        (r"\bje\s+suis\s+\d+\s+ans\b", "je suis X ans → j'ai X ans", "Pour exprimer l'âge en français, on utilise « avoir ».", "Elle a vingt ans.", "Complétez : « Mon frère ____ 18 ans. »"),
-        (r"\bmalgré\s+que\b", "malgré que → bien que", "On utilise « malgré + nom » ou « bien que + subjonctif ».", "Bien qu'il pleuve, je sors.", "Complétez : « ____ (Malgré / Bien que) la pluie, nous marchons. »"),
-        (r"(?<!sais )(?<!saurais )(?<!demande )(?<!savoir )\bsi\s+j'?aurais\b", "si j'aurais → si j'avais", "Après « si » hypothétique, on n'utilise jamais le conditionnel, mais l'imparfait.", "Si j'avais le temps, je voyagerais.", "Complétez : « Si tu ____ (venir), nous serions contents. »"),
+        (
+            r"\bj'?ai\s+allé\b",
+            "j'ai allé → je suis allé(e)",
+            "Le verbe « aller » utilise l'auxiliaire « être » au passé composé.",
+            "Je suis allé(e) au cinéma hier.",
+            "Complétez : « Hier, elle ____ (aller) à l'école. »",
+        ),
+        (
+            r"\bje\s+suis\s+faim\b",
+            "je suis faim → j'ai faim",
+            "En français, on utilise le verbe « avoir » (avoir faim, avoir soif, avoir froid).",
+            "J'ai très faim ce matin.",
+            "Complétez : « Nous ____ (avoir) soif. »",
+        ),
+        (
+            r"\bje\s+suis\s+\d+\s+ans\b",
+            "je suis X ans → j'ai X ans",
+            "Pour exprimer l'âge en français, on utilise « avoir ».",
+            "Elle a vingt ans.",
+            "Complétez : « Mon frère ____ 18 ans. »",
+        ),
+        (
+            r"\bmalgré\s+que\b",
+            "malgré que → bien que",
+            "On utilise « malgré + nom » ou « bien que + subjonctif ».",
+            "Bien qu'il pleuve, je sors.",
+            "Complétez : « ____ (Malgré / Bien que) la pluie, nous marchons. »",
+        ),
+        (
+            r"(?<!sais )(?<!saurais )(?<!demande )(?<!savoir )\bsi\s+j'?aurais\b",
+            "si j'aurais → si j'avais",
+            "Après « si » hypothétique, on n'utilise jamais le conditionnel, mais l'imparfait.",
+            "Si j'avais le temps, je voyagerais.",
+            "Complétez : « Si tu ____ (venir), nous serions contents. »",
+        ),
     ],
     "es": [
-        (r"\byo\s+es\b", "yo es → yo soy", "Con el pronombre «yo», el verbo «ser» es «soy».", "Yo soy estudiante.", "Completa: \"Yo ____ (ser) de Madrid.\""),
-        (r"\bestoy\s+(alto|inteligente|médico|profesor)\b", "estoy → soy", "Para profesiones o características permanentes se usa «ser», no «estar».", "Ella es médica.", "Elige: \"Mi hermano ____ (es / está) ingeniero.\""),
-        (r"\bsoy\s+en\s+(casa|madrid|la\s+escuela)\b", "soy en → estoy en", "Para ubicación geográfica se usa siempre «estar».", "Estamos en casa.", "Completa: \"El libro ____ (estar) en la mesa.\""),
+        (
+            r"\byo\s+es\b",
+            "yo es → yo soy",
+            "Con el pronombre «yo», el verbo «ser» es «soy».",
+            "Yo soy estudiante.",
+            'Completa: "Yo ____ (ser) de Madrid."',
+        ),
+        (
+            r"\bestoy\s+(alto|inteligente|médico|profesor)\b",
+            "estoy → soy",
+            "Para profesiones o características permanentes se usa «ser», no «estar».",
+            "Ella es médica.",
+            'Elige: "Mi hermano ____ (es / está) ingeniero."',
+        ),
+        (
+            r"\bsoy\s+en\s+(casa|madrid|la\s+escuela)\b",
+            "soy en → estoy en",
+            "Para ubicación geográfica se usa siempre «estar».",
+            "Estamos en casa.",
+            'Completa: "El libro ____ (estar) en la mesa."',
+        ),
     ],
     "it": [
-        (r"\bho\s+andato\b", "ho andato → sono andato/a", "Il verbo «andare» usa l'ausiliare «essere» al passato prossimo.", "Ieri sono andato al mare.", "Completa: \"Maria ____ (andare) a Roma.\""),
-        (r"\bio\s+è\b", "io è → io sono", "Con «io» si usa «sono».", "Io sono felice.", "Completa: \"Io ____ (essere) italiano.\""),
+        (
+            r"\bho\s+andato\b",
+            "ho andato → sono andato/a",
+            "Il verbo «andare» usa l'ausiliare «essere» al passato prossimo.",
+            "Ieri sono andato al mare.",
+            'Completa: "Maria ____ (andare) a Roma."',
+        ),
+        (
+            r"\bio\s+è\b",
+            "io è → io sono",
+            "Con «io» si usa «sono».",
+            "Io sono felice.",
+            'Completa: "Io ____ (essere) italiano."',
+        ),
     ],
     "pt": [
-        (r"\beu\s+é\b", "eu é → eu sou", "Com «eu», usa-se «sou».", "Eu sou estudante.", "Completa: \"Eu ____ (ser) do Brasil.\""),
-        (r"\beu\s+gosto\s+música\b", "gosto música → gosto de música", "O verbo «gostar» exige a preposição «de».", "Eu gosto de viajar.", "Completa: \"Nós gostamos ____ estudar.\""),
+        (
+            r"\beu\s+é\b",
+            "eu é → eu sou",
+            "Com «eu», usa-se «sou».",
+            "Eu sou estudante.",
+            'Completa: "Eu ____ (ser) do Brasil."',
+        ),
+        (
+            r"\beu\s+gosto\s+música\b",
+            "gosto música → gosto de música",
+            "O verbo «gostar» exige a preposição «de».",
+            "Eu gosto de viajar.",
+            'Completa: "Nós gostamos ____ estudar."',
+        ),
     ],
     "ar": [
-        (r"أنا\s+يذهب", "أنا يذهب → أنا أذهب", "الفعل المضارع مع الضمير «أنا» يبدأ بالهمزة (أذهب).", "أنا أذهب إلى الجامعة صباحاً.", "أكمل: «أنا ____ (كتب) الدرس.»"),
-        (r"نحن\s+أذهب", "نحن أذهب → نحن نذهب", "الفعل المضارع مع الضمير «نحن» يبدأ بالنون (نذهب).", "نحن نذهب إلى المكتبة.", "أكمل: «نحن ____ (قرأ) الكتاب.»"),
+        (
+            r"أنا\s+يذهب",
+            "أنا يذهب → أنا أذهب",
+            "الفعل المضارع مع الضمير «أنا» يبدأ بالهمزة (أذهب).",
+            "أنا أذهب إلى الجامعة صباحاً.",
+            "أكمل: «أنا ____ (كتب) الدرس.»",
+        ),
+        (
+            r"نحن\s+أذهب",
+            "نحن أذهب → نحن نذهب",
+            "الفعل المضارع مع الضمير «نحن» يبدأ بالنون (نذهب).",
+            "نحن نذهب إلى المكتبة.",
+            "أكمل: «نحن ____ (قرأ) الكتاب.»",
+        ),
     ],
 }
 
 
-def get_initiation_message(target_lang: str, user_level: str = "A1", topic: str = "daily_life",
-                           scenario: str = "free", explanation_lang: str | None = None,
-                           darija_mode: bool = False) -> str:
+def get_initiation_message(
+    target_lang: str,
+    user_level: str = "A1",
+    topic: str = "daily_life",
+    scenario: str = "free",
+    explanation_lang: str | None = None,
+    darija_mode: bool = False,
+) -> str:
     lang = target_lang if target_lang in SUPPORTED_LANGS else "en"
     if scenario and scenario != "free" and scenario in ROLEPLAY_OPENERS:
         opener = ROLEPLAY_OPENERS[scenario].get(lang, ROLEPLAY_OPENERS[scenario]["en"])
@@ -209,18 +303,72 @@ def get_initiation_message(target_lang: str, user_level: str = "A1", topic: str 
     return greeting
 
 
-def _format_correction_block(original: str, corrected: str, error_id: str, explanation: str,
-                             example: str, mini_ex: str, exp_lang: str, darija_mode: bool = False) -> str:
+def _format_correction_block(
+    original: str,
+    corrected: str,
+    error_id: str,
+    explanation: str,
+    example: str,
+    mini_ex: str,
+    exp_lang: str,
+    darija_mode: bool = False,
+) -> str:
     labels = {
-        "fr": ("Phrase originale", "Phrase corrigée", "Erreur identifiée", "Explication", "Exemple supplémentaire", "Mini-exercice"),
-        "en": ("Original sentence", "Corrected sentence", "Error identified", "Explanation", "Additional example", "Mini exercise"),
-        "es": ("Frase original", "Frase corregida", "Error identificado", "Explicación", "Ejemplo adicional", "Mini ejercicio"),
-        "it": ("Frase originale", "Frase corretta", "Errore identificato", "Spiegazione", "Esempio aggiuntivo", "Mini esercizio"),
-        "pt": ("Frase original", "Frase corrigida", "Erro identificado", "Explicação", "Exemplo adicional", "Mini exercício"),
-        "ar": ("الجملة الأصلية", "الجملة المصححة", "الخطأ المحدد", "الشرح", "مثال إضافي", "تمرين قصير"),
+        "fr": (
+            "Phrase originale",
+            "Phrase corrigée",
+            "Erreur identifiée",
+            "Explication",
+            "Exemple supplémentaire",
+            "Mini-exercice",
+        ),
+        "en": (
+            "Original sentence",
+            "Corrected sentence",
+            "Error identified",
+            "Explanation",
+            "Additional example",
+            "Mini exercise",
+        ),
+        "es": (
+            "Frase original",
+            "Frase corregida",
+            "Error identificado",
+            "Explicación",
+            "Ejemplo adicional",
+            "Mini ejercicio",
+        ),
+        "it": (
+            "Frase originale",
+            "Frase corretta",
+            "Errore identificato",
+            "Spiegazione",
+            "Esempio aggiuntivo",
+            "Mini esercizio",
+        ),
+        "pt": (
+            "Frase original",
+            "Frase corrigida",
+            "Erro identificado",
+            "Explicação",
+            "Exemplo adicional",
+            "Mini exercício",
+        ),
+        "ar": (
+            "الجملة الأصلية",
+            "الجملة المصححة",
+            "الخطأ المحدد",
+            "الشرح",
+            "مثال إضافي",
+            "تمرين قصير",
+        ),
     }
     l = labels.get(exp_lang, labels["fr"])
-    darija_note = "\n\n🇲🇦 *بالدارجة: خاصنا نستعملو الصيغة الصحيحة باش تكون الجملة طبيعية ومفهومة.*" if darija_mode else ""
+    darija_note = (
+        "\n\n🇲🇦 *بالدارجة: خاصنا نستعملو الصيغة الصحيحة باش تكون الجملة طبيعية ومفهومة.*"
+        if darija_mode
+        else ""
+    )
     return (
         f"✏️ **{l[0]} :** {original}\n"
         f"✅ **{l[1]} :** {corrected}\n"
@@ -231,27 +379,55 @@ def _format_correction_block(original: str, corrected: str, error_id: str, expla
     )
 
 
-def find_errors(message: str, target_lang: str, exp_lang: str = "fr") -> tuple[str, list]:
+def find_errors(
+    message: str, target_lang: str, exp_lang: str = "fr"
+) -> tuple[str, list]:
     """Apply every known rule. Returns (corrected text, list of errors found)."""
     lang = target_lang if target_lang in SUPPORTED_LANGS else "en"
     corrected, errors = message.replace("’", "'"), []
 
-    for pattern, repl, label, concept, expl, example, mini_ex, _ in CORRECTION_RULES.get(lang, []):
+    for (
+        pattern,
+        repl,
+        label,
+        concept,
+        expl,
+        example,
+        mini_ex,
+        _,
+    ) in CORRECTION_RULES.get(lang, []):
         fixed = re.sub(pattern, repl, corrected, flags=re.I)
         if fixed != corrected:
             corrected = fixed
-            errors.append({"label": label, "concept": concept, "explanation": pick_expl(expl, exp_lang),
-                           "example": example, "mini": mini_ex})
+            errors.append(
+                {
+                    "label": label,
+                    "concept": concept,
+                    "explanation": pick_expl(expl, exp_lang),
+                    "example": example,
+                    "mini": mini_ex,
+                }
+            )
 
     for pattern, label, explanation, example, mini_ex in ERROR_PATTERNS.get(lang, []):
         if not re.search(pattern, corrected, flags=re.I):
             continue
         wrong, _, right = (x.strip() for x in label.partition("→"))
-        fixed = re.sub(rf"(?<!\w){re.escape(wrong)}(?!\w)", lambda m: right, corrected, flags=re.I)
+        fixed = re.sub(
+            rf"(?<!\w){re.escape(wrong)}(?!\w)", lambda m: right, corrected, flags=re.I
+        )
         if fixed == corrected and lang == "es" and wrong == "estoy":
             continue
         corrected = fixed
-        errors.append({"label": label, "concept": label, "explanation": explanation, "example": example, "mini": mini_ex})
+        errors.append(
+            {
+                "label": label,
+                "concept": label,
+                "explanation": explanation,
+                "example": example,
+                "mini": mini_ex,
+            }
+        )
 
     if errors and lang == "en":
         corrected = re.sub(r"\bi\b(?!\.)", "I", corrected)
@@ -260,21 +436,37 @@ def find_errors(message: str, target_lang: str, exp_lang: str = "fr") -> tuple[s
     return corrected, errors
 
 
-def detect_and_correct_errors(message: str, target_lang: str, exp_lang: str, darija_mode: bool = False) -> tuple[str | None, list]:
+def detect_and_correct_errors(
+    message: str, target_lang: str, exp_lang: str, darija_mode: bool = False
+) -> tuple[str | None, list]:
     """Check if message contains known grammar/conjugation errors and return formatted correction + error tags."""
     corrected, errors = find_errors(message, target_lang, exp_lang)
     if not errors:
         return None, []
     label = " ; ".join(e["label"] for e in errors)
-    explanation = errors[0]["explanation"] if len(errors) == 1 else "".join(f"\n- {e['explanation']}" for e in errors)
-    block = _format_correction_block(message, corrected, label, explanation, errors[0]["example"], errors[0]["mini"],
-                                     exp_lang, darija_mode)
+    explanation = (
+        errors[0]["explanation"]
+        if len(errors) == 1
+        else "".join(f"\n- {e['explanation']}" for e in errors)
+    )
+    block = _format_correction_block(
+        message,
+        corrected,
+        label,
+        explanation,
+        errors[0]["example"],
+        errors[0]["mini"],
+        exp_lang,
+        darija_mode,
+    )
     return block, list(dict.fromkeys(e["concept"] for e in errors))
 
 
 def _contextual_followup(message: str, lang: str, history: list | None) -> str | None:
     """Pick a question about what the student is actually talking about, never asked twice."""
-    asked = " ".join(m.get("content", "") for m in (history or []) if m.get("role") == "assistant")
+    asked = " ".join(
+        m.get("content", "") for m in (history or []) if m.get("role") == "assistant"
+    )
     for pattern, questions in THEMES.values():
         if re.search(pattern, message, flags=re.I) and questions[lang] not in asked:
             return questions[lang]
@@ -289,15 +481,24 @@ def social_reply(message: str, lang: str) -> str | None:
     return None
 
 
-def generate_conversational_reply(message: str, target_lang: str, user_level: str = "A1",
-                                  scenario: str = "free", topic: str = "daily_life",
-                                  explanation_lang: str | None = None, darija_mode: bool = False,
-                                  correction_mode: str = "immediate", history: list | None = None) -> tuple[str, list]:
+def generate_conversational_reply(
+    message: str,
+    target_lang: str,
+    user_level: str = "A1",
+    scenario: str = "free",
+    topic: str = "daily_life",
+    explanation_lang: str | None = None,
+    darija_mode: bool = False,
+    correction_mode: str = "immediate",
+    history: list | None = None,
+) -> tuple[str, list]:
     """Generate a rich, interactive teacher reply that NEVER returns None."""
     lang = target_lang if target_lang in SUPPORTED_LANGS else "en"
     exp_lang = explanation_lang if explanation_lang in SUPPORTED_LANGS else lang
 
-    correction_block, error_tags = detect_and_correct_errors(message, lang, exp_lang, darija_mode)
+    correction_block, error_tags = detect_and_correct_errors(
+        message, lang, exp_lang, darija_mode
+    )
 
     # Roleplay continuation
     if scenario and scenario != "free":
@@ -337,7 +538,11 @@ def generate_conversational_reply(message: str, target_lang: str, user_level: st
         }
         steps = [rp_followups[scenario][lang]] if scenario in rp_followups else []
         steps += ROLEPLAY_NEXT[lang]
-        asked = " ".join(m.get("content", "") for m in (history or []) if m.get("role") == "assistant")
+        asked = " ".join(
+            m.get("content", "")
+            for m in (history or [])
+            if m.get("role") == "assistant"
+        )
         reply = next((s for s in steps if s not in asked), steps[-1])
         if correction_block and correction_mode in ("immediate", "after_response"):
             reply = f"{correction_block}\n\n---\n{reply}"
@@ -348,7 +553,7 @@ def generate_conversational_reply(message: str, target_lang: str, user_level: st
         "en": [
             "That's great! Can you tell me a bit more about that? Try adding **because** or **when** to make your sentence longer.",
             "Interesting! What did you enjoy most about it, and what are your plans for tomorrow?",
-            "Well said! Let's practice a useful expression: *\"on the other hand\"*. Can you use it in a sentence?",
+            'Well said! Let\'s practice a useful expression: *"on the other hand"*. Can you use it in a sentence?',
         ],
         "fr": [
             "Très bien ! Peux-tu développer un peu plus ? Essaie d'ajouter **parce que** ou **quand** pour enrichir ta phrase.",
@@ -401,34 +606,234 @@ def generate_conversational_reply(message: str, target_lang: str, user_level: st
 
 EXERCISE_BANK = {
     "en": [
-        {"type": "fill_blank", "concept": "past_simple", "level": "A1", "question": "Complete: \"Yesterday, I ____ (go) to the library.\"", "options": [], "answer": "went", "hint": "'Go' is irregular in the past simple.", "explanation": "The simple past of 'go' is 'went'.", "example": "She went home at 6 PM."},
-        {"type": "mcq", "concept": "subject_verb_agreement", "level": "A1", "question": "Choose the correct sentence:", "options": ["He have a car.", "He has a car.", "He having a car.", "He are a car."], "answer": "He has a car.", "hint": "Third-person singular uses 'has'.", "explanation": "With he/she/it, 'have' becomes 'has'.", "example": "She has two sisters."},
-        {"type": "conjugation", "concept": "present_perfect", "level": "B1", "question": "Conjugate in Present Perfect: \"They ____ (finish) their homework.\"", "options": [], "answer": "have finished", "hint": "have/has + past participle", "explanation": "'They' takes 'have' + past participle 'finished'.", "example": "I have finished reading the book."},
-        {"type": "correction", "concept": "past_simple", "level": "A2", "question": "Correct the sentence: \"Last week I goed to the cinema.\"", "options": [], "answer": "Last week I went to the cinema.", "hint": "Check the past form of 'go'.", "explanation": "'Go' is irregular → 'went'.", "example": "We went to London last year."},
-        {"type": "reconstruction", "concept": "word_order", "level": "A2", "question": "Put the words in order: `always / coffee / morning / drinks / she / the / in`", "options": [], "answer": "She always drinks coffee in the morning", "hint": "Subject + adverb + verb + object + time.", "explanation": "Frequency adverbs like 'always' go before the main verb.", "example": "He usually reads before bed."},
-        {"type": "translation", "concept": "vocabulary", "level": "A2", "question": "Translate into English: \"J'apprends une nouvelle langue.\"", "options": [], "answer": "I am learning a new language.", "hint": "Use present continuous: am + -ing.", "explanation": "'J'apprends' (ongoing action) translates to 'I am learning'.", "example": "She is learning Spanish."},
+        {
+            "type": "fill_blank",
+            "concept": "past_simple",
+            "level": "A1",
+            "question": 'Complete: "Yesterday, I ____ (go) to the library."',
+            "options": [],
+            "answer": "went",
+            "hint": "'Go' is irregular in the past simple.",
+            "explanation": "The simple past of 'go' is 'went'.",
+            "example": "She went home at 6 PM.",
+        },
+        {
+            "type": "mcq",
+            "concept": "subject_verb_agreement",
+            "level": "A1",
+            "question": "Choose the correct sentence:",
+            "options": [
+                "He have a car.",
+                "He has a car.",
+                "He having a car.",
+                "He are a car.",
+            ],
+            "answer": "He has a car.",
+            "hint": "Third-person singular uses 'has'.",
+            "explanation": "With he/she/it, 'have' becomes 'has'.",
+            "example": "She has two sisters.",
+        },
+        {
+            "type": "conjugation",
+            "concept": "present_perfect",
+            "level": "B1",
+            "question": 'Conjugate in Present Perfect: "They ____ (finish) their homework."',
+            "options": [],
+            "answer": "have finished",
+            "hint": "have/has + past participle",
+            "explanation": "'They' takes 'have' + past participle 'finished'.",
+            "example": "I have finished reading the book.",
+        },
+        {
+            "type": "correction",
+            "concept": "past_simple",
+            "level": "A2",
+            "question": 'Correct the sentence: "Last week I goed to the cinema."',
+            "options": [],
+            "answer": "Last week I went to the cinema.",
+            "hint": "Check the past form of 'go'.",
+            "explanation": "'Go' is irregular → 'went'.",
+            "example": "We went to London last year.",
+        },
+        {
+            "type": "reconstruction",
+            "concept": "word_order",
+            "level": "A2",
+            "question": "Put the words in order: `always / coffee / morning / drinks / she / the / in`",
+            "options": [],
+            "answer": "She always drinks coffee in the morning",
+            "hint": "Subject + adverb + verb + object + time.",
+            "explanation": "Frequency adverbs like 'always' go before the main verb.",
+            "example": "He usually reads before bed.",
+        },
+        {
+            "type": "translation",
+            "concept": "vocabulary",
+            "level": "A2",
+            "question": 'Translate into English: "J\'apprends une nouvelle langue."',
+            "options": [],
+            "answer": "I am learning a new language.",
+            "hint": "Use present continuous: am + -ing.",
+            "explanation": "'J'apprends' (ongoing action) translates to 'I am learning'.",
+            "example": "She is learning Spanish.",
+        },
     ],
     "fr": [
-        {"type": "fill_blank", "concept": "passe_compose", "level": "A1", "question": "Complétez : « Hier, je ____ (aller) au marché. »", "options": [], "answer": "suis allé", "hint": "Le verbe 'aller' utilise l'auxiliaire 'être'.", "explanation": "Avec 'aller' au passé composé, on utilise 'être' : je suis allé(e).", "example": "Elle est allée à Paris."},
-        {"type": "mcq", "concept": "articles", "level": "A1", "question": "Choisissez la bonne phrase :", "options": ["J'ai faim.", "Je suis faim.", "J'ai faims.", "Je fais faim."], "answer": "J'ai faim.", "hint": "En français, on utilise 'avoir' pour la faim.", "explanation": "Expressions avec 'avoir' : avoir faim, avoir soif, avoir chaud.", "example": "Nous avons soif."},
-        {"type": "conjugation", "concept": "imparfait", "level": "B1", "question": "Conjuguez à l'imparfait : « Quand j'étais petit, je ____ (jouer) au foot. »", "options": [], "answer": "jouais", "hint": "Terminaison de 'je' à l'imparfait : -ais.", "explanation": "L'imparfait décrit une habitude passée : je jouais.", "example": "Nous jouions ensemble."},
-        {"type": "correction", "concept": "conditionnel", "level": "B2", "question": "Corrigez la phrase : « Si j'aurais le temps, je voyagerais. »", "options": [], "answer": "Si j'avais le temps, je voyagerais.", "hint": "Jamais de conditionnel juste après 'si'.", "explanation": "La structure correcte est : Si + imparfait, conditionnel présent.", "example": "Si tu venais, nous serions ravis."},
+        {
+            "type": "fill_blank",
+            "concept": "passe_compose",
+            "level": "A1",
+            "question": "Complétez : « Hier, je ____ (aller) au marché. »",
+            "options": [],
+            "answer": "suis allé",
+            "hint": "Le verbe 'aller' utilise l'auxiliaire 'être'.",
+            "explanation": "Avec 'aller' au passé composé, on utilise 'être' : je suis allé(e).",
+            "example": "Elle est allée à Paris.",
+        },
+        {
+            "type": "mcq",
+            "concept": "articles",
+            "level": "A1",
+            "question": "Choisissez la bonne phrase :",
+            "options": ["J'ai faim.", "Je suis faim.", "J'ai faims.", "Je fais faim."],
+            "answer": "J'ai faim.",
+            "hint": "En français, on utilise 'avoir' pour la faim.",
+            "explanation": "Expressions avec 'avoir' : avoir faim, avoir soif, avoir chaud.",
+            "example": "Nous avons soif.",
+        },
+        {
+            "type": "conjugation",
+            "concept": "imparfait",
+            "level": "B1",
+            "question": "Conjuguez à l'imparfait : « Quand j'étais petit, je ____ (jouer) au foot. »",
+            "options": [],
+            "answer": "jouais",
+            "hint": "Terminaison de 'je' à l'imparfait : -ais.",
+            "explanation": "L'imparfait décrit une habitude passée : je jouais.",
+            "example": "Nous jouions ensemble.",
+        },
+        {
+            "type": "correction",
+            "concept": "conditionnel",
+            "level": "B2",
+            "question": "Corrigez la phrase : « Si j'aurais le temps, je voyagerais. »",
+            "options": [],
+            "answer": "Si j'avais le temps, je voyagerais.",
+            "hint": "Jamais de conditionnel juste après 'si'.",
+            "explanation": "La structure correcte est : Si + imparfait, conditionnel présent.",
+            "example": "Si tu venais, nous serions ravis.",
+        },
     ],
     "es": [
-        {"type": "mcq", "concept": "ser_estar", "level": "A1", "question": "Elige la opción correcta: \"Madrid ____ en España.\"", "options": ["es", "está", "son", "están"], "answer": "está", "hint": "Para ubicación geográfica, usa 'estar'.", "explanation": "Siempre usamos 'estar' para expresar dónde está algo o alguien.", "example": "El museo está en el centro."},
-        {"type": "fill_blank", "concept": "preterito", "level": "A2", "question": "Completa en pretérito indefinido: \"Ayer nosotros ____ (ir) al cine.\"", "options": [], "answer": "fuimos", "hint": "El verbo 'ir' es irregular en pretérito.", "explanation": "Pretérito indefinido de 'ir' para nosotros: fuimos.", "example": "Ellos fueron al restaurante."},
+        {
+            "type": "mcq",
+            "concept": "ser_estar",
+            "level": "A1",
+            "question": 'Elige la opción correcta: "Madrid ____ en España."',
+            "options": ["es", "está", "son", "están"],
+            "answer": "está",
+            "hint": "Para ubicación geográfica, usa 'estar'.",
+            "explanation": "Siempre usamos 'estar' para expresar dónde está algo o alguien.",
+            "example": "El museo está en el centro.",
+        },
+        {
+            "type": "fill_blank",
+            "concept": "preterito",
+            "level": "A2",
+            "question": 'Completa en pretérito indefinido: "Ayer nosotros ____ (ir) al cine."',
+            "options": [],
+            "answer": "fuimos",
+            "hint": "El verbo 'ir' es irregular en pretérito.",
+            "explanation": "Pretérito indefinido de 'ir' para nosotros: fuimos.",
+            "example": "Ellos fueron al restaurante.",
+        },
     ],
     "it": [
-        {"type": "mcq", "concept": "ausiliari", "level": "A1", "question": "Scegli la frase corretta:", "options": ["Ho andato a casa.", "Sono andato a casa.", "Sono avuto a casa.", "Ho stato a casa."], "answer": "Sono andato a casa.", "hint": "I verbi di movimento usano 'essere'.", "explanation": "Il verbo 'andare' richiede l'ausiliare 'essere'.", "example": "Siamo andati al cinema."},
-        {"type": "fill_blank", "concept": "presente", "level": "A1", "question": "Completa: \"Loro ____ (parlare) italiano molto bene.\"", "options": [], "answer": "parlano", "hint": "Terza persona plurale dei verbi in -are.", "explanation": "Per 'loro', la desinenza è -ano: parlano.", "example": "Noi parliamo italiano."},
+        {
+            "type": "mcq",
+            "concept": "ausiliari",
+            "level": "A1",
+            "question": "Scegli la frase corretta:",
+            "options": [
+                "Ho andato a casa.",
+                "Sono andato a casa.",
+                "Sono avuto a casa.",
+                "Ho stato a casa.",
+            ],
+            "answer": "Sono andato a casa.",
+            "hint": "I verbi di movimento usano 'essere'.",
+            "explanation": "Il verbo 'andare' richiede l'ausiliare 'essere'.",
+            "example": "Siamo andati al cinema.",
+        },
+        {
+            "type": "fill_blank",
+            "concept": "presente",
+            "level": "A1",
+            "question": 'Completa: "Loro ____ (parlare) italiano molto bene."',
+            "options": [],
+            "answer": "parlano",
+            "hint": "Terza persona plurale dei verbi in -are.",
+            "explanation": "Per 'loro', la desinenza è -ano: parlano.",
+            "example": "Noi parliamo italiano.",
+        },
     ],
     "pt": [
-        {"type": "mcq", "concept": "preposicoes", "level": "A1", "question": "Escolhe a frase correta:", "options": ["Eu gosto música.", "Eu gosto de música.", "Eu gosto em música.", "Eu gosto por música."], "answer": "Eu gosto de música.", "hint": "O verbo 'gostar' pede sempre 'de'.", "explanation": "Em português dizemos 'gostar de + substantivo/verbo'.", "example": "Ela gosta de ler."},
-        {"type": "fill_blank", "concept": "ser_estar", "level": "A1", "question": "Completa: \"Nós ____ (estar) muito felizes hoje.\"", "options": [], "answer": "estamos", "hint": "Estado temporário → estar.", "explanation": "Para sentimentos passageiros, usa-se 'estar' (estamos).", "example": "Eles estão cansados."},
+        {
+            "type": "mcq",
+            "concept": "preposicoes",
+            "level": "A1",
+            "question": "Escolhe a frase correta:",
+            "options": [
+                "Eu gosto música.",
+                "Eu gosto de música.",
+                "Eu gosto em música.",
+                "Eu gosto por música.",
+            ],
+            "answer": "Eu gosto de música.",
+            "hint": "O verbo 'gostar' pede sempre 'de'.",
+            "explanation": "Em português dizemos 'gostar de + substantivo/verbo'.",
+            "example": "Ela gosta de ler.",
+        },
+        {
+            "type": "fill_blank",
+            "concept": "ser_estar",
+            "level": "A1",
+            "question": 'Completa: "Nós ____ (estar) muito felizes hoje."',
+            "options": [],
+            "answer": "estamos",
+            "hint": "Estado temporário → estar.",
+            "explanation": "Para sentimentos passageiros, usa-se 'estar' (estamos).",
+            "example": "Eles estão cansados.",
+        },
     ],
     "ar": [
-        {"type": "mcq", "concept": "present_tense", "level": "A1", "question": "اختر الجملة الصحيحة:", "options": ["أنا أذهب إلى المدرسة.", "أنا يذهب إلى المدرسة.", "أنا نذهب إلى المدرسة.", "أنا تذهب إلى المدرسة."], "answer": "أنا أذهب إلى المدرسة.", "hint": "المضارع مع (أنا) يبدأ بالهمزة.", "explanation": "مع الضمير «أنا» نستخدم حرف المضارعة (أ): أذهب.", "example": "أنا أقرأ كتاباً مفيداً."},
-        {"type": "fill_blank", "concept": "nahw_gender", "level": "A2", "question": "أكمل الجملة: \"هذا كتابٌ ____ (مفيد / مفيدة).\"", "options": [], "answer": "مفيد", "hint": "الصفة تطابق الموصوف في التذكير والتأنيث.", "explanation": "كلمة «كتاب» مذكر، لذلك نختار الصفة المذكرة «مفيد».", "example": "هذه قصة جميلة."},
+        {
+            "type": "mcq",
+            "concept": "present_tense",
+            "level": "A1",
+            "question": "اختر الجملة الصحيحة:",
+            "options": [
+                "أنا أذهب إلى المدرسة.",
+                "أنا يذهب إلى المدرسة.",
+                "أنا نذهب إلى المدرسة.",
+                "أنا تذهب إلى المدرسة.",
+            ],
+            "answer": "أنا أذهب إلى المدرسة.",
+            "hint": "المضارع مع (أنا) يبدأ بالهمزة.",
+            "explanation": "مع الضمير «أنا» نستخدم حرف المضارعة (أ): أذهب.",
+            "example": "أنا أقرأ كتاباً مفيداً.",
+        },
+        {
+            "type": "fill_blank",
+            "concept": "nahw_gender",
+            "level": "A2",
+            "question": 'أكمل الجملة: "هذا كتابٌ ____ (مفيد / مفيدة)."',
+            "options": [],
+            "answer": "مفيد",
+            "hint": "الصفة تطابق الموصوف في التذكير والتأنيث.",
+            "explanation": "كلمة «كتاب» مذكر، لذلك نختار الصفة المذكرة «مفيد».",
+            "example": "هذه قصة جميلة.",
+        },
     ],
 }
 
@@ -446,14 +851,23 @@ def _near_level(candidates: list, user_level: str) -> list:
         return candidates
     target = _LEVELS.index(user_level)
     for gap in range(len(_LEVELS)):
-        near = [e for e in candidates if abs(_LEVELS.index(e.get("level", "A1")) - target) <= gap]
+        near = [
+            e
+            for e in candidates
+            if abs(_LEVELS.index(e.get("level", "A1")) - target) <= gap
+        ]
         if len(near) >= 2:
             return near
     return candidates
 
 
-def generate_exercise(target_lang: str, user_level: str = "A1", exercise_type: str = "auto",
-                      weak_concepts: list | None = None, topic: str = "daily_life") -> dict:
+def generate_exercise(
+    target_lang: str,
+    user_level: str = "A1",
+    exercise_type: str = "auto",
+    weak_concepts: list | None = None,
+    topic: str = "daily_life",
+) -> dict:
     lang = target_lang if target_lang in SUPPORTED_LANGS else "en"
     bank = EXERCISE_BANK.get(lang, EXERCISE_BANK["en"])
 
@@ -465,7 +879,9 @@ def generate_exercise(target_lang: str, user_level: str = "A1", exercise_type: s
 
     if weak_concepts:
         weak_set = {w.lower() for w in weak_concepts}
-        targeted = [e for e in candidates if any(w in e["concept"].lower() for w in weak_set)]
+        targeted = [
+            e for e in candidates if any(w in e["concept"].lower() for w in weak_set)
+        ]
         if targeted:
             candidates = targeted
 
@@ -476,22 +892,34 @@ def generate_exercise(target_lang: str, user_level: str = "A1", exercise_type: s
     return chosen
 
 
-def evaluate_exercise_answer(exercise: dict, user_answer: str, exp_lang: str = "fr") -> dict:
+def evaluate_exercise_answer(
+    exercise: dict, user_answer: str, exp_lang: str = "fr"
+) -> dict:
     expected = str(exercise.get("answer", "")).strip()
     given = str(user_answer or "").strip()
 
     def _norm(s: str) -> str:
         s = s.lower().replace("’", "'")
         s = re.sub(r"\(e\)|\(e\)s|/a\b", "", s)
-        for short, full in (("i'm", "i am"), ("n't", " not"), ("'re", " are"), ("'ve", " have"), ("'ll", " will")):
+        for short, full in (
+            ("i'm", "i am"),
+            ("n't", " not"),
+            ("'re", " are"),
+            ("'ve", " have"),
+            ("'ll", " will"),
+        ):
             s = s.replace(short, full)
         return re.sub(r"\s+", " ", re.sub(r"[.!؟?،,;:\"'«»*]", "", s)).strip()
 
     n_exp = _norm(expected)
     n_giv = _norm(given)
-    ratio = difflib.SequenceMatcher(None, n_exp, n_giv).ratio() if n_exp and n_giv else 0.0
+    ratio = (
+        difflib.SequenceMatcher(None, n_exp, n_giv).ratio() if n_exp and n_giv else 0.0
+    )
     # Close answers are accepted for translations only: elsewhere the small difference IS the mistake.
-    is_correct = bool(n_exp) and (n_exp == n_giv or (exercise.get("type") == "translation" and ratio >= 0.92))
+    is_correct = bool(n_exp) and (
+        n_exp == n_giv or (exercise.get("type") == "translation" and ratio >= 0.92)
+    )
     score = 100 if is_correct else int(round(ratio * 60))
 
     return {
@@ -510,30 +938,81 @@ READING_PASSAGES = {
             "title": "A Morning in London",
             "passage": "Every morning, Sara wakes up at seven o'clock. She drinks a cup of tea and eats toast with honey. Then she walks to the bus stop near her house. At university, she studies English literature and meets her friends in the library.",
             "vocabulary": [
-                {"word": "wake up", "definition": "stop sleeping", "example": "I wake up early on Mondays.", "translation": "se réveiller"},
-                {"word": "bus stop", "definition": "place where a bus picks up passengers", "example": "Wait at the bus stop.", "translation": "arrêt de bus"},
-                {"word": "library", "definition": "place with books for reading or borrowing", "example": "The library is very quiet.", "translation": "bibliothèque"},
+                {
+                    "word": "wake up",
+                    "definition": "stop sleeping",
+                    "example": "I wake up early on Mondays.",
+                    "translation": "se réveiller",
+                },
+                {
+                    "word": "bus stop",
+                    "definition": "place where a bus picks up passengers",
+                    "example": "Wait at the bus stop.",
+                    "translation": "arrêt de bus",
+                },
+                {
+                    "word": "library",
+                    "definition": "place with books for reading or borrowing",
+                    "example": "The library is very quiet.",
+                    "translation": "bibliothèque",
+                },
             ],
             "mcqQuestions": [
-                {"question": "What does Sara drink in the morning?", "options": ["Coffee", "Tea", "Orange juice", "Milk"], "answer": "Tea", "explanation": "The text says: 'She drinks a cup of tea'."},
-                {"question": "How does she go to the bus stop?", "options": ["By car", "By bike", "She walks", "By train"], "answer": "She walks", "explanation": "The text says: 'she walks to the bus stop'."},
+                {
+                    "question": "What does Sara drink in the morning?",
+                    "options": ["Coffee", "Tea", "Orange juice", "Milk"],
+                    "answer": "Tea",
+                    "explanation": "The text says: 'She drinks a cup of tea'.",
+                },
+                {
+                    "question": "How does she go to the bus stop?",
+                    "options": ["By car", "By bike", "She walks", "By train"],
+                    "answer": "She walks",
+                    "explanation": "The text says: 'she walks to the bus stop'.",
+                },
             ],
             "openQuestions": [
-                {"question": "Where does Sara meet her friends?", "sampleAnswer": "She meets her friends in the library."}
+                {
+                    "question": "Where does Sara meet her friends?",
+                    "sampleAnswer": "She meets her friends in the library.",
+                }
             ],
         },
         "B1": {
             "title": "Remote Work and Digital Balance",
             "passage": "Over the past decade, remote work has transformed how teams collaborate across time zones. While employees appreciate the flexibility and lack of commuting, experts warn that separating professional duties from personal life requires clear boundaries and intentional daily routines.",
             "vocabulary": [
-                {"word": "commuting", "definition": "traveling regularly between home and work", "example": "Commuting by train takes 40 minutes.", "translation": "trajet domicile-travail"},
-                {"word": "boundaries", "definition": "limits that separate two areas", "example": "Set clear boundaries for work hours.", "translation": "limites"},
+                {
+                    "word": "commuting",
+                    "definition": "traveling regularly between home and work",
+                    "example": "Commuting by train takes 40 minutes.",
+                    "translation": "trajet domicile-travail",
+                },
+                {
+                    "word": "boundaries",
+                    "definition": "limits that separate two areas",
+                    "example": "Set clear boundaries for work hours.",
+                    "translation": "limites",
+                },
             ],
             "mcqQuestions": [
-                {"question": "What do experts recommend for remote workers?", "options": ["Working longer hours", "Clear boundaries and routines", "Avoiding teams", "Traveling daily"], "answer": "Clear boundaries and routines", "explanation": "Experts warn that separating work and life requires clear boundaries and intentional routines."},
+                {
+                    "question": "What do experts recommend for remote workers?",
+                    "options": [
+                        "Working longer hours",
+                        "Clear boundaries and routines",
+                        "Avoiding teams",
+                        "Traveling daily",
+                    ],
+                    "answer": "Clear boundaries and routines",
+                    "explanation": "Experts warn that separating work and life requires clear boundaries and intentional routines.",
+                },
             ],
             "openQuestions": [
-                {"question": "What is one advantage of remote work mentioned in the text?", "sampleAnswer": "Flexibility and the lack of commuting."}
+                {
+                    "question": "What is one advantage of remote work mentioned in the text?",
+                    "sampleAnswer": "Flexibility and the lack of commuting.",
+                }
             ],
         },
     },
@@ -542,14 +1021,37 @@ READING_PASSAGES = {
             "title": "Un samedi au marché",
             "passage": "Chaque samedi matin, Karim va au marché avec sa sœur. Ils achètent des fruits frais, du pain chaud et du fromage. Le marchand sourit toujours et leur offre une pomme. Ensuite, ils rentrent à la maison pour préparer le déjeuner en famille.",
             "vocabulary": [
-                {"word": "marchand", "definition": "personne qui vend des produits", "example": "Le marchand vend des oranges.", "translation": "merchant"},
-                {"word": "préparer", "definition": "cuisiner ou organiser quelque chose", "example": "Nous préparons le dîner.", "translation": "to prepare"},
+                {
+                    "word": "marchand",
+                    "definition": "personne qui vend des produits",
+                    "example": "Le marchand vend des oranges.",
+                    "translation": "merchant",
+                },
+                {
+                    "word": "préparer",
+                    "definition": "cuisiner ou organiser quelque chose",
+                    "example": "Nous préparons le dîner.",
+                    "translation": "to prepare",
+                },
             ],
             "mcqQuestions": [
-                {"question": "Quand Karim va-t-il au marché ?", "options": ["Le dimanche", "Le samedi matin", "Le lundi soir", "Le vendredi"], "answer": "Le samedi matin", "explanation": "Le texte dit : « Chaque samedi matin, Karim va au marché »."},
+                {
+                    "question": "Quand Karim va-t-il au marché ?",
+                    "options": [
+                        "Le dimanche",
+                        "Le samedi matin",
+                        "Le lundi soir",
+                        "Le vendredi",
+                    ],
+                    "answer": "Le samedi matin",
+                    "explanation": "Le texte dit : « Chaque samedi matin, Karim va au marché ».",
+                },
             ],
             "openQuestions": [
-                {"question": "Qu'est-ce que le marchand leur offre ?", "sampleAnswer": "Il leur offre une pomme."}
+                {
+                    "question": "Qu'est-ce que le marchand leur offre ?",
+                    "sampleAnswer": "Il leur offre une pomme.",
+                }
             ],
         }
     },
@@ -558,12 +1060,32 @@ READING_PASSAGES = {
             "title": "Un paseo por Sevilla",
             "passage": "Lucía vive en Sevilla, una ciudad muy soleada en el sur de España. Por la tarde, le gusta caminar por el parque y tomar un zumo de naranja con sus amigos. La ciudad tiene mucha historia y música.",
             "vocabulary": [
-                {"word": "soleada", "definition": "con mucho sol", "example": "Es una tarde soleada.", "translation": "ensoleillée"},
+                {
+                    "word": "soleada",
+                    "definition": "con mucho sol",
+                    "example": "Es una tarde soleada.",
+                    "translation": "ensoleillée",
+                },
             ],
             "mcqQuestions": [
-                {"question": "¿Dónde vive Lucía?", "options": ["En Madrid", "En Sevilla", "En Barcelona", "En Valencia"], "answer": "En Sevilla", "explanation": "El texto indica: 'Lucía vive en Sevilla'."},
+                {
+                    "question": "¿Dónde vive Lucía?",
+                    "options": [
+                        "En Madrid",
+                        "En Sevilla",
+                        "En Barcelona",
+                        "En Valencia",
+                    ],
+                    "answer": "En Sevilla",
+                    "explanation": "El texto indica: 'Lucía vive en Sevilla'.",
+                },
             ],
-            "openQuestions": [{"question": "¿Qué toma Lucía con sus amigos?", "sampleAnswer": "Toma un zumo de naranja."}],
+            "openQuestions": [
+                {
+                    "question": "¿Qué toma Lucía con sus amigos?",
+                    "sampleAnswer": "Toma un zumo de naranja.",
+                }
+            ],
         }
     },
     "it": {
@@ -571,12 +1093,32 @@ READING_PASSAGES = {
             "title": "Colazione a Roma",
             "passage": "Marco fa colazione al bar ogni mattina prima di andare al lavoro. Prende un cappuccino e un cornetto caldo. Saluta sempre i suoi colleghi con un sorriso.",
             "vocabulary": [
-                {"word": "colazione", "definition": "il primo pasto della giornata", "example": "Faccio colazione alle otto.", "translation": "petit-déjeuner"},
+                {
+                    "word": "colazione",
+                    "definition": "il primo pasto della giornata",
+                    "example": "Faccio colazione alle otto.",
+                    "translation": "petit-déjeuner",
+                },
             ],
             "mcqQuestions": [
-                {"question": "Cosa prende Marco al bar?", "options": ["Un tè", "Un cappuccino e un cornetto", "Una pizza", "Un gelato"], "answer": "Un cappuccino e un cornetto", "explanation": "Nel testo: 'Prende un cappuccino e un cornetto caldo'."},
+                {
+                    "question": "Cosa prende Marco al bar?",
+                    "options": [
+                        "Un tè",
+                        "Un cappuccino e un cornetto",
+                        "Una pizza",
+                        "Un gelato",
+                    ],
+                    "answer": "Un cappuccino e un cornetto",
+                    "explanation": "Nel testo: 'Prende un cappuccino e un cornetto caldo'.",
+                },
             ],
-            "openQuestions": [{"question": "Quando va al bar Marco?", "sampleAnswer": "Ogni mattina prima di andare al lavoro."}],
+            "openQuestions": [
+                {
+                    "question": "Quando va al bar Marco?",
+                    "sampleAnswer": "Ogni mattina prima di andare al lavoro.",
+                }
+            ],
         }
     },
     "pt": {
@@ -584,12 +1126,27 @@ READING_PASSAGES = {
             "title": "Uma tarde em Lisboa",
             "passage": "O Pedro mora em Lisboa perto do rio. Aos fins de semana, ele gosta de andar de bicicleta e beber um café numa esplanada com os amigos.",
             "vocabulary": [
-                {"word": "esplanada", "definition": "zona exterior de um café ou restaurante", "example": "Sentamo-nos na esplanada.", "translation": "terrasse"},
+                {
+                    "word": "esplanada",
+                    "definition": "zona exterior de um café ou restaurante",
+                    "example": "Sentamo-nos na esplanada.",
+                    "translation": "terrasse",
+                },
             ],
             "mcqQuestions": [
-                {"question": "Onde mora o Pedro?", "options": ["No Porto", "Em Lisboa", "Em Coimbra", "Em Faro"], "answer": "Em Lisboa", "explanation": "O texto diz: 'O Pedro mora em Lisboa'."},
+                {
+                    "question": "Onde mora o Pedro?",
+                    "options": ["No Porto", "Em Lisboa", "Em Coimbra", "Em Faro"],
+                    "answer": "Em Lisboa",
+                    "explanation": "O texto diz: 'O Pedro mora em Lisboa'.",
+                },
             ],
-            "openQuestions": [{"question": "O que faz ele aos fins de semana?", "sampleAnswer": "Gosta de andar de bicicleta e beber um café."}],
+            "openQuestions": [
+                {
+                    "question": "O que faz ele aos fins de semana?",
+                    "sampleAnswer": "Gosta de andar de bicicleta e beber um café.",
+                }
+            ],
         }
     },
     "ar": {
@@ -597,19 +1154,46 @@ READING_PASSAGES = {
             "title": "صباح في المكتبة",
             "passage": "يذهب طارق كل صباح إلى المكتبة العامة. يقرأ كتباً في التاريخ والعلوم، ويكتب ملاحظات مفيدة في دفتره. يحب طارق الهدوء والتركيز أثناء القراءة.",
             "vocabulary": [
-                {"word": "المكتبة", "definition": "مكان يحتوي على الكتب للقراءة والبحث", "example": "المكتبة قريبة من منزلي.", "translation": "library / bibliothèque"},
-                {"word": "الهدوء", "definition": "السكون وعدم وجود ضوضاء", "example": "أحب الهدوء في الصباح.", "translation": "calm / calme"},
+                {
+                    "word": "المكتبة",
+                    "definition": "مكان يحتوي على الكتب للقراءة والبحث",
+                    "example": "المكتبة قريبة من منزلي.",
+                    "translation": "library / bibliothèque",
+                },
+                {
+                    "word": "الهدوء",
+                    "definition": "السكون وعدم وجود ضوضاء",
+                    "example": "أحب الهدوء في الصباح.",
+                    "translation": "calm / calme",
+                },
             ],
             "mcqQuestions": [
-                {"question": "إلى أين يذهب طارق كل صباح؟", "options": ["إلى السوق", "إلى المكتبة العامة", "إلى الملعب", "إلى المطار"], "answer": "إلى المكتبة العامة", "explanation": "ورد في النص: يذهب طارق كل صباح إلى المكتبة العامة."},
+                {
+                    "question": "إلى أين يذهب طارق كل صباح؟",
+                    "options": [
+                        "إلى السوق",
+                        "إلى المكتبة العامة",
+                        "إلى الملعب",
+                        "إلى المطار",
+                    ],
+                    "answer": "إلى المكتبة العامة",
+                    "explanation": "ورد في النص: يذهب طارق كل صباح إلى المكتبة العامة.",
+                },
             ],
-            "openQuestions": [{"question": "ماذا يكتب طارق في دفتره؟", "sampleAnswer": "يكتب ملاحظات مفيدة."}],
+            "openQuestions": [
+                {
+                    "question": "ماذا يكتب طارق في دفتره؟",
+                    "sampleAnswer": "يكتب ملاحظات مفيدة.",
+                }
+            ],
         }
     },
 }
 
 
-def generate_reading_content(target_lang: str, user_level: str = "A1", topic: str = "daily_life") -> dict:
+def generate_reading_content(
+    target_lang: str, user_level: str = "A1", topic: str = "daily_life"
+) -> dict:
     lang = target_lang if target_lang in SUPPORTED_LANGS else "en"
     lang_passages = READING_PASSAGES.get(lang, READING_PASSAGES["en"])
     if user_level in ("B1", "B2", "C1", "C2") and "B1" in lang_passages:
@@ -617,8 +1201,13 @@ def generate_reading_content(target_lang: str, user_level: str = "A1", topic: st
     return dict(lang_passages.get("A1", next(iter(lang_passages.values()))))
 
 
-def evaluate_writing_text(text: str, writing_type: str, target_lang: str, user_level: str = "A1",
-                          exp_lang: str = "fr") -> dict:
+def evaluate_writing_text(
+    text: str,
+    writing_type: str,
+    target_lang: str,
+    user_level: str = "A1",
+    exp_lang: str = "fr",
+) -> dict:
     lang = target_lang if target_lang in SUPPORTED_LANGS else "en"
     clean = text.strip()
     corrected = clean
@@ -626,15 +1215,33 @@ def evaluate_writing_text(text: str, writing_type: str, target_lang: str, user_l
 
     corrected, found = find_errors(clean, lang, exp_lang)
     for err in found:
-        errors.append({"issue": err["label"], "explanation": err["explanation"], "example": err["example"]})
+        errors.append(
+            {
+                "issue": err["label"],
+                "explanation": err["explanation"],
+                "example": err["example"],
+            }
+        )
 
     # Capitalize first letter & ensure ending punctuation
     if corrected and corrected[0].islower():
         corrected = corrected[0].upper() + corrected[1:]
-        errors.append({"issue": "Capitalization", "explanation": "Start sentences with a capital letter."})
+        errors.append(
+            {
+                "issue": "Capitalization",
+                "explanation": "Start sentences with a capital letter.",
+            }
+        )
     if corrected and corrected[-1] not in ".!?؟":
-        corrected += "؟" if lang == "ar" and ("?" in corrected or "؟" in corrected) else "."
-        errors.append({"issue": "Punctuation", "explanation": "End sentences with proper punctuation."})
+        corrected += (
+            "؟" if lang == "ar" and ("?" in corrected or "؟" in corrected) else "."
+        )
+        errors.append(
+            {
+                "issue": "Punctuation",
+                "explanation": "End sentences with proper punctuation.",
+            }
+        )
 
     word_count = len(clean.split())
     base_score = max(55, 92 - len(errors) * 10)
@@ -662,8 +1269,14 @@ def evaluate_writing_text(text: str, writing_type: str, target_lang: str, user_l
     }
 
 
-def generate_roleplay_report_data(scenario: str, history: list, target_lang: str, user_level: str = "A1") -> dict:
-    user_msgs = [m.get("content", "") for m in (history or []) if m.get("role") == "user" and m.get("content")]
+def generate_roleplay_report_data(
+    scenario: str, history: list, target_lang: str, user_level: str = "A1"
+) -> dict:
+    user_msgs = [
+        m.get("content", "")
+        for m in (history or [])
+        if m.get("role") == "user" and m.get("content")
+    ]
     mistakes = []
     corrected_sentences = []
     for msg in user_msgs:
@@ -684,9 +1297,21 @@ def generate_roleplay_report_data(scenario: str, history: list, target_lang: str
         "vocabScore": vocab_score,
         "communicationScore": comm_score,
         "overallScore": round((grammar_score + vocab_score + comm_score) / 3),
-        "grammarEvaluation": "Good control of basic structures." if grammar_score >= 75 else "Some recurring verb/agreement mistakes to review.",
-        "vocabEvaluation": "Appropriate vocabulary for the situation." if vocab_score >= 75 else "Try using more specific expressions for this scenario.",
-        "communicationEvaluation": "Natural and clear responses." if turns >= 2 else "Try participating for a few more turns to practice deeper dialogue.",
+        "grammarEvaluation": (
+            "Good control of basic structures."
+            if grammar_score >= 75
+            else "Some recurring verb/agreement mistakes to review."
+        ),
+        "vocabEvaluation": (
+            "Appropriate vocabulary for the situation."
+            if vocab_score >= 75
+            else "Try using more specific expressions for this scenario."
+        ),
+        "communicationEvaluation": (
+            "Natural and clear responses."
+            if turns >= 2
+            else "Try participating for a few more turns to practice deeper dialogue."
+        ),
         "mistakes": mistakes,
         "correctedSentences": corrected_sentences,
         "recommendations": [

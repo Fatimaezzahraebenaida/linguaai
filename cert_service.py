@@ -11,7 +11,7 @@ import sqlite3
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -23,12 +23,54 @@ PDF_DIR.mkdir(parents=True, exist_ok=True)
 CERT_LANGUAGES = {"fr", "en", "ar", "es", "it", "pt"}
 
 LANG_LABELS = {
-    "fr": {"fr": "Français", "en": "French", "es": "Francés", "it": "Francese", "pt": "Francês", "ar": "الفرنسية"},
-    "en": {"fr": "Anglais", "en": "English", "es": "Inglés", "it": "Inglese", "pt": "Inglês", "ar": "الإنجليزية"},
-    "ar": {"fr": "Arabe", "en": "Arabic", "es": "Árabe", "it": "Arabo", "pt": "Árabe", "ar": "العربية"},
-    "es": {"fr": "Espagnol", "en": "Spanish", "es": "Español", "it": "Spagnolo", "pt": "Espanhol", "ar": "الإسبانية"},
-    "it": {"fr": "Italien", "en": "Italian", "es": "Italiano", "it": "Italiano", "pt": "Italiano", "ar": "الإيطالية"},
-    "pt": {"fr": "Portugais", "en": "Portuguese", "es": "Portugués", "it": "Portoghese", "pt": "Português", "ar": "البرتغالية"},
+    "fr": {
+        "fr": "Français",
+        "en": "French",
+        "es": "Francés",
+        "it": "Francese",
+        "pt": "Francês",
+        "ar": "الفرنسية",
+    },
+    "en": {
+        "fr": "Anglais",
+        "en": "English",
+        "es": "Inglés",
+        "it": "Inglese",
+        "pt": "Inglês",
+        "ar": "الإنجليزية",
+    },
+    "ar": {
+        "fr": "Arabe",
+        "en": "Arabic",
+        "es": "Árabe",
+        "it": "Arabo",
+        "pt": "Árabe",
+        "ar": "العربية",
+    },
+    "es": {
+        "fr": "Espagnol",
+        "en": "Spanish",
+        "es": "Español",
+        "it": "Spagnolo",
+        "pt": "Espanhol",
+        "ar": "الإسبانية",
+    },
+    "it": {
+        "fr": "Italien",
+        "en": "Italian",
+        "es": "Italiano",
+        "it": "Italiano",
+        "pt": "Italiano",
+        "ar": "الإيطالية",
+    },
+    "pt": {
+        "fr": "Portugais",
+        "en": "Portuguese",
+        "es": "Portugués",
+        "it": "Portoghese",
+        "pt": "Português",
+        "ar": "البرتغالية",
+    },
 }
 
 CERT_TEXTS = {
@@ -168,7 +210,7 @@ def _rs_encode(data: List[int], ec_count: int) -> List[int]:
         if coef != 0:
             for j in range(1, len(gen)):
                 res[i + j] ^= _gf_mul(gen[j], coef)
-    return res[len(data):]
+    return res[len(data) :]
 
 
 # (version, total_data_codewords, ec_codewords_per_block, alignment_centers)
@@ -209,6 +251,7 @@ def encode_qr_matrix(text: str) -> List[List[int]]:
     size = 17 + 4 * ver
 
     bits: List[int] = []
+
     def push_bits(val: int, length: int):
         for shift in range(length - 1, -1, -1):
             bits.append((val >> shift) & 1)
@@ -225,8 +268,7 @@ def encode_qr_matrix(text: str) -> List[List[int]]:
         bits.append(0)
 
     codewords = [
-        int("".join(str(b) for b in bits[i:i + 8]), 2)
-        for i in range(0, len(bits), 8)
+        int("".join(str(b) for b in bits[i : i + 8]), 2) for i in range(0, len(bits), 8)
     ]
     pad_bytes = [0xEC, 0x11]
     idx = 0
@@ -275,7 +317,11 @@ def encode_qr_matrix(text: str) -> List[List[int]]:
     # Alignment patterns
     for ar in align:
         for ac in align:
-            if (ar < 9 and ac < 9) or (ar < 9 and ac > size - 10) or (ar > size - 10 and ac < 9):
+            if (
+                (ar < 9 and ac < 9)
+                or (ar < 9 and ac > size - 10)
+                or (ar > size - 10 and ac < 9)
+            ):
                 continue
             for dr in range(-2, 3):
                 for dc in range(-2, 3):
@@ -342,8 +388,7 @@ def get_conn() -> sqlite3.Connection:
 
 def init_db() -> None:
     with get_conn() as conn:
-        conn.execute(
-            """
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS certificates (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 certificate_uid TEXT UNIQUE NOT NULL,
@@ -363,10 +408,8 @@ def init_db() -> None:
                 pdf_path TEXT NOT NULL,
                 UNIQUE(student_id, language, level)
             )
-            """
-        )
-        conn.execute(
-            """
+            """)
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS certificate_settings (
                 id INTEGER PRIMARY KEY CHECK (id = 1),
                 min_active_days INTEGER NOT NULL DEFAULT 15,
@@ -376,10 +419,8 @@ def init_db() -> None:
                 min_exercises INTEGER NOT NULL DEFAULT 3,
                 updated_at TEXT NOT NULL
             )
-            """
-        )
-        conn.execute(
-            """
+            """)
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS notifications (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 student_id TEXT NOT NULL,
@@ -389,8 +430,7 @@ def init_db() -> None:
                 is_read INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL
             )
-            """
-        )
+            """)
         now_iso = datetime.now(timezone.utc).isoformat()
         conn.execute(
             """
@@ -428,9 +468,21 @@ def get_settings() -> Dict[str, Any]:
 def update_settings(data: Dict[str, Any]) -> Dict[str, Any]:
     current = get_settings()
     min_days = max(1, int(data.get("min_active_days", current["min_active_days"])))
-    min_prog = max(10.0, min(100.0, float(data.get("min_progress_percent", current["min_progress_percent"]))))
-    min_score = max(10.0, min(100.0, float(data.get("min_final_score", current["min_final_score"]))))
-    req_all = 1 if bool(data.get("require_all_lessons", current["require_all_lessons"])) else 0
+    min_prog = max(
+        10.0,
+        min(
+            100.0,
+            float(data.get("min_progress_percent", current["min_progress_percent"])),
+        ),
+    )
+    min_score = max(
+        10.0, min(100.0, float(data.get("min_final_score", current["min_final_score"])))
+    )
+    req_all = (
+        1
+        if bool(data.get("require_all_lessons", current["require_all_lessons"]))
+        else 0
+    )
     min_ex = max(0, int(data.get("min_exercises", current["min_exercises"])))
     now_iso = datetime.now(timezone.utc).isoformat()
 
@@ -451,22 +503,48 @@ def update_settings(data: Dict[str, Any]) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Font Helper & A4 Landscape PDF Generator
 # ---------------------------------------------------------------------------
-def _load_font(size: int, bold: bool = False, italic: bool = False) -> ImageFont.FreeTypeFont:
+def _load_font(
+    size: int, bold: bool = False, italic: bool = False
+) -> ImageFont.FreeTypeFont:
     candidates = []
     if os.name == "nt":
         win_fonts = Path(os.environ.get("WINDIR", "C:\\Windows")) / "Fonts"
         if bold and italic:
-            candidates += [win_fonts / "georgiab.ttf", win_fonts / "timesbi.ttf", win_fonts / "arialbd.ttf"]
+            candidates += [
+                win_fonts / "georgiab.ttf",
+                win_fonts / "timesbi.ttf",
+                win_fonts / "arialbd.ttf",
+            ]
         elif bold:
-            candidates += [win_fonts / "georgiab.ttf", win_fonts / "arialbd.ttf", win_fonts / "calibrib.ttf"]
+            candidates += [
+                win_fonts / "georgiab.ttf",
+                win_fonts / "arialbd.ttf",
+                win_fonts / "calibrib.ttf",
+            ]
         elif italic:
-            candidates += [win_fonts / "georgiai.ttf", win_fonts / "timesi.ttf", win_fonts / "ariali.ttf"]
+            candidates += [
+                win_fonts / "georgiai.ttf",
+                win_fonts / "timesi.ttf",
+                win_fonts / "ariali.ttf",
+            ]
         else:
-            candidates += [win_fonts / "georgia.ttf", win_fonts / "arial.ttf", win_fonts / "calibri.ttf"]
+            candidates += [
+                win_fonts / "georgia.ttf",
+                win_fonts / "arial.ttf",
+                win_fonts / "calibri.ttf",
+            ]
     else:
         candidates += [
-            Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"),
-            Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+            Path(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+                if bold
+                else "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
+            ),
+            Path(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+                if bold
+                else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+            ),
         ]
     for path in candidates:
         if path.is_file():
@@ -477,14 +555,20 @@ def _load_font(size: int, bold: bool = False, italic: bool = False) -> ImageFont
     return ImageFont.load_default()
 
 
-def generate_certificate_pdf(cert: Dict[str, Any], display_lang: str = "fr", verify_base_url: str = "http://localhost:3000") -> str:
+def generate_certificate_pdf(
+    cert: Dict[str, Any],
+    display_lang: str = "fr",
+    verify_base_url: str = "http://localhost:3000",
+) -> str:
     """Render an A4 landscape (1754x1240 px @ 150 DPI) certificate and save as PDF."""
     lang_code = display_lang if display_lang in CERT_TEXTS else "fr"
     # Note: Pillow standard bitmap rendering lacks full Arabic shaping if libraqm isn't present,
     # so for PDF bitmap text we use clean Latin fallback if Arabic shaping isn't available, while HTML preview renders full RTL Arabic.
     pdf_text_lang = "en" if lang_code == "ar" else lang_code
     txt = CERT_TEXTS[pdf_text_lang]
-    target_lang_name = LANG_LABELS.get(cert["language"], {}).get(pdf_text_lang, cert["language"].upper())
+    target_lang_name = LANG_LABELS.get(cert["language"], {}).get(
+        pdf_text_lang, cert["language"].upper()
+    )
 
     W, H = 1754, 1240  # A4 landscape at 150 DPI
     cream = (255, 252, 247)
@@ -505,7 +589,9 @@ def generate_certificate_pdf(cert: Dict[str, Any], display_lang: str = "fr", ver
 
     # Corner gold ornaments
     for cx, cy in [(78, 78), (W - 78, 78), (78, H - 78), (W - 78, H - 78)]:
-        draw.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=gold, outline=navy, width=2)
+        draw.ellipse(
+            [cx - 10, cy - 10, cx + 10, cy + 10], fill=gold, outline=navy, width=2
+        )
 
     # Right Vertical Ribbon Banner (Coursera style)
     rib_x1, rib_x2 = 1210, 1620
@@ -513,11 +599,27 @@ def generate_certificate_pdf(cert: Dict[str, Any], display_lang: str = "fr", ver
     rib_tip_y = 875
     rib_mid_x = (rib_x1 + rib_x2) // 2
     draw.polygon(
-        [(rib_x1, rib_y1), (rib_x2, rib_y1), (rib_x2, rib_y2), (rib_mid_x, rib_tip_y), (rib_x1, rib_y2)],
+        [
+            (rib_x1, rib_y1),
+            (rib_x2, rib_y1),
+            (rib_x2, rib_y2),
+            (rib_mid_x, rib_tip_y),
+            (rib_x1, rib_y2),
+        ],
         fill=ribbon_bg,
         outline=gold,
     )
-    draw.line([(rib_x1, rib_y1), (rib_x1, rib_y2), (rib_mid_x, rib_tip_y), (rib_x2, rib_y2), (rib_x2, rib_y1)], fill=gold, width=3)
+    draw.line(
+        [
+            (rib_x1, rib_y1),
+            (rib_x1, rib_y2),
+            (rib_mid_x, rib_tip_y),
+            (rib_x2, rib_y2),
+            (rib_x2, rib_y1),
+        ],
+        fill=gold,
+        width=3,
+    )
 
     f_brand = _load_font(48, bold=True, italic=True)
     f_title = _load_font(30, bold=True)
@@ -535,13 +637,20 @@ def generate_certificate_pdf(cert: Dict[str, Any], display_lang: str = "fr", ver
 
     # Issue date & Student Name
     issued_date = cert["issued_at"][:10]
-    draw.text((lx, 250), f"{txt['issued_at']} : {issued_date}", font=f_small, fill=muted)
+    draw.text(
+        (lx, 250), f"{txt['issued_at']} : {issued_date}", font=f_small, fill=muted
+    )
     full_name = f"{cert['first_name']} {cert['last_name']}".strip()
     draw.text((lx, 305), full_name, font=f_name, fill=peachy)
 
     # Statement & Course + Achieved Level
     draw.text((lx, 420), txt["for_completing"], font=f_sub, fill=muted)
-    draw.text((lx, 470), f"{target_lang_name} — {txt['at_level']} {cert['level']}", font=f_course, fill=navy)
+    draw.text(
+        (lx, 470),
+        f"{target_lang_name} — {txt['at_level']} {cert['level']}",
+        font=f_course,
+        fill=navy,
+    )
 
     # Practice & Tests Summary Box
     draw.rectangle([lx, 575, 1140, 680], fill=beige_box, outline=gold, width=2)
@@ -552,10 +661,25 @@ def generate_certificate_pdf(cert: Dict[str, Any], display_lang: str = "fr", ver
 
     # Signature bottom-left
     sig_y = 920
-    draw.text((lx, sig_y), "LinguaAI", font=_load_font(38, bold=True, italic=True), fill=peachy)
+    draw.text(
+        (lx, sig_y),
+        "LinguaAI",
+        font=_load_font(38, bold=True, italic=True),
+        fill=peachy,
+    )
     draw.line([lx, sig_y + 52, lx + 340, sig_y + 52], fill=navy, width=2)
-    draw.text((lx, sig_y + 64), f"{txt['signature']} · {txt['platform_dir']}", font=f_small, fill=muted)
-    draw.text((lx, sig_y + 102), f"{txt['cert_no']} : {cert['certificate_uid']}", font=f_small, fill=navy)
+    draw.text(
+        (lx, sig_y + 64),
+        f"{txt['signature']} · {txt['platform_dir']}",
+        font=f_small,
+        fill=muted,
+    )
+    draw.text(
+        (lx, sig_y + 102),
+        f"{txt['cert_no']} : {cert['certificate_uid']}",
+        font=f_small,
+        fill=navy,
+    )
 
     # Ribbon Title & Official Circular Seal
     title_words = txt["title"].split()
@@ -565,22 +689,58 @@ def generate_certificate_pdf(cert: Dict[str, Any], display_lang: str = "fr", ver
     for idx_l, ln in enumerate([line1, line2]):
         if ln:
             bb = draw.textbbox((0, 0), ln, font=f_title)
-            draw.text((rib_mid_x - (bb[2] - bb[0]) // 2, 130 + idx_l * 44), ln, font=f_title, fill=navy)
+            draw.text(
+                (rib_mid_x - (bb[2] - bb[0]) // 2, 130 + idx_l * 44),
+                ln,
+                font=f_title,
+                fill=navy,
+            )
 
     seal_cx, seal_cy, seal_r = rib_mid_x, 540, 135
-    draw.ellipse([seal_cx - seal_r, seal_cy - seal_r, seal_cx + seal_r, seal_cy + seal_r], fill=cream, outline=navy, width=5)
-    draw.ellipse([seal_cx - seal_r + 14, seal_cy - seal_r + 14, seal_cx + seal_r - 14, seal_cy + seal_r - 14], outline=gold, width=3)
+    draw.ellipse(
+        [seal_cx - seal_r, seal_cy - seal_r, seal_cx + seal_r, seal_cy + seal_r],
+        fill=cream,
+        outline=navy,
+        width=5,
+    )
+    draw.ellipse(
+        [
+            seal_cx - seal_r + 14,
+            seal_cy - seal_r + 14,
+            seal_cx + seal_r - 14,
+            seal_cy + seal_r - 14,
+        ],
+        outline=gold,
+        width=3,
+    )
 
     top_seal = f"LINGUAAI · {cert['level']}"
     bb_ts = draw.textbbox((0, 0), top_seal, font=f_small)
-    draw.text((seal_cx - (bb_ts[2] - bb_ts[0]) // 2, seal_cy - 68), top_seal, font=f_small, fill=navy)
+    draw.text(
+        (seal_cx - (bb_ts[2] - bb_ts[0]) // 2, seal_cy - 68),
+        top_seal,
+        font=f_small,
+        fill=navy,
+    )
 
-    bb_br = draw.textbbox((0, 0), "LinguaAI", font=_load_font(42, bold=True, italic=True))
-    draw.text((seal_cx - (bb_br[2] - bb_br[0]) // 2, seal_cy - 24), "LinguaAI", font=_load_font(42, bold=True, italic=True), fill=peachy)
+    bb_br = draw.textbbox(
+        (0, 0), "LinguaAI", font=_load_font(42, bold=True, italic=True)
+    )
+    draw.text(
+        (seal_cx - (bb_br[2] - bb_br[0]) // 2, seal_cy - 24),
+        "LinguaAI",
+        font=_load_font(42, bold=True, italic=True),
+        fill=peachy,
+    )
 
     bot_seal = f"{round(cert['final_score'])}% · {cert['active_days']}J"
     bb_bs = draw.textbbox((0, 0), bot_seal, font=f_small)
-    draw.text((seal_cx - (bb_bs[2] - bb_bs[0]) // 2, seal_cy + 44), bot_seal, font=f_small, fill=muted)
+    draw.text(
+        (seal_cx - (bb_bs[2] - bb_bs[0]) // 2, seal_cy + 44),
+        bot_seal,
+        font=f_small,
+        fill=muted,
+    )
 
     # QR Code & Verification bottom-right
     verify_url = f"{verify_base_url.rstrip('/')}/#verify/id={cert['certificate_uid']}"
@@ -591,7 +751,12 @@ def generate_certificate_pdf(cert: Dict[str, Any], display_lang: str = "fr", ver
     qr_box_size = (qr_n + quiet * 2) * cell
     qr_x0 = rib_mid_x - qr_box_size // 2
     qr_y0 = 920
-    draw.rectangle([qr_x0 - 8, qr_y0 - 8, qr_x0 + qr_box_size + 8, qr_y0 + qr_box_size + 8], fill=(255, 255, 255), outline=gold, width=2)
+    draw.rectangle(
+        [qr_x0 - 8, qr_y0 - 8, qr_x0 + qr_box_size + 8, qr_y0 + qr_box_size + 8],
+        fill=(255, 255, 255),
+        outline=gold,
+        width=2,
+    )
     for r in range(qr_n):
         for c in range(qr_n):
             if qr_mat[r][c] == 1:
@@ -599,7 +764,12 @@ def generate_certificate_pdf(cert: Dict[str, Any], display_lang: str = "fr", ver
                 py = qr_y0 + (r + quiet) * cell
                 draw.rectangle([px, py, px + cell - 1, py + cell - 1], fill=navy)
     bb_qr = draw.textbbox((0, 0), txt["verify_qr"], font=f_small)
-    draw.text((rib_mid_x - (bb_qr[2] - bb_qr[0]) // 2, qr_y0 + qr_box_size + 14), txt["verify_qr"], font=f_small, fill=muted)
+    draw.text(
+        (rib_mid_x - (bb_qr[2] - bb_qr[0]) // 2, qr_y0 + qr_box_size + 14),
+        txt["verify_qr"],
+        font=f_small,
+        fill=muted,
+    )
 
     pdf_filename = f"{cert['certificate_uid']}.pdf"
     pdf_path = PDF_DIR / pdf_filename
@@ -638,7 +808,9 @@ def evaluate_and_issue(payload: Dict[str, Any]) -> Dict[str, Any]:
     days_ok = active_days >= min_days
     prog_ok = progress_percent >= min_prog
     score_ok = final_score >= min_score
-    lessons_ok = (lessons_completed >= total_lessons) if req_all else (lessons_completed >= 1)
+    lessons_ok = (
+        (lessons_completed >= total_lessons) if req_all else (lessons_completed >= 1)
+    )
     exercises_ok = exercises_completed >= min_ex
 
     # Must validate BOTH time/progress AND skills (score + exercises + lessons)
@@ -646,10 +818,26 @@ def evaluate_and_issue(payload: Dict[str, Any]) -> Dict[str, Any]:
 
     criteria_status = {
         "activeDays": {"current": active_days, "required": min_days, "met": days_ok},
-        "progressPercent": {"current": round(progress_percent, 1), "required": min_prog, "met": prog_ok},
-        "finalScore": {"current": round(final_score, 1), "required": min_score, "met": score_ok},
-        "lessonsCompleted": {"current": lessons_completed, "required": total_lessons if req_all else 1, "met": lessons_ok},
-        "exercisesCompleted": {"current": exercises_completed, "required": min_ex, "met": exercises_ok},
+        "progressPercent": {
+            "current": round(progress_percent, 1),
+            "required": min_prog,
+            "met": prog_ok,
+        },
+        "finalScore": {
+            "current": round(final_score, 1),
+            "required": min_score,
+            "met": score_ok,
+        },
+        "lessonsCompleted": {
+            "current": lessons_completed,
+            "required": total_lessons if req_all else 1,
+            "met": lessons_ok,
+        },
+        "exercisesCompleted": {
+            "current": exercises_completed,
+            "required": min_ex,
+            "met": exercises_ok,
+        },
     }
 
     with get_conn() as conn:
@@ -696,7 +884,9 @@ def evaluate_and_issue(payload: Dict[str, Any]) -> Dict[str, Any]:
             "revoked_reason": "",
             "pdf_path": "",
         }
-        pdf_rel_path = generate_certificate_pdf(cert_data, display_lang=display_lang, verify_base_url=verify_base_url)
+        pdf_rel_path = generate_certificate_pdf(
+            cert_data, display_lang=display_lang, verify_base_url=verify_base_url
+        )
         cert_data["pdf_path"] = pdf_rel_path
 
         conn.execute(
@@ -708,11 +898,21 @@ def evaluate_and_issue(payload: Dict[str, Any]) -> Dict[str, Any]:
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                cert_data["certificate_uid"], cert_data["student_id"], cert_data["first_name"],
-                cert_data["last_name"], cert_data["language"], cert_data["level"],
-                cert_data["active_days"], cert_data["lessons_completed"], cert_data["exercises_completed"],
-                cert_data["final_score"], cert_data["progress_percent"], cert_data["issued_at"],
-                cert_data["status"], cert_data["revoked_reason"], cert_data["pdf_path"],
+                cert_data["certificate_uid"],
+                cert_data["student_id"],
+                cert_data["first_name"],
+                cert_data["last_name"],
+                cert_data["language"],
+                cert_data["level"],
+                cert_data["active_days"],
+                cert_data["lessons_completed"],
+                cert_data["exercises_completed"],
+                cert_data["final_score"],
+                cert_data["progress_percent"],
+                cert_data["issued_at"],
+                cert_data["status"],
+                cert_data["revoked_reason"],
+                cert_data["pdf_path"],
             ),
         )
 
@@ -731,14 +931,20 @@ def evaluate_and_issue(payload: Dict[str, Any]) -> Dict[str, Any]:
         )
         conn.commit()
 
-        saved_row = conn.execute("SELECT * FROM certificates WHERE certificate_uid = ?", (uid,)).fetchone()
+        saved_row = conn.execute(
+            "SELECT * FROM certificates WHERE certificate_uid = ?", (uid,)
+        ).fetchone()
         return {
             "eligible": True,
             "issuedNow": True,
             "alreadyIssued": False,
             "certificate": _row_to_dict(saved_row),
             "criteriaStatus": criteria_status,
-            "notification": {"title": notif_title, "message": notif_msg, "certificate_uid": uid},
+            "notification": {
+                "title": notif_title,
+                "message": notif_msg,
+                "certificate_uid": uid,
+            },
         }
 
 
@@ -751,7 +957,9 @@ def list_student_certificates(student_id: str) -> List[Dict[str, Any]]:
         return [_row_to_dict(r) for r in rows]
 
 
-def verify_certificate(uid: str, verify_base_url: str = "http://localhost:3000") -> Dict[str, Any]:
+def verify_certificate(
+    uid: str, verify_base_url: str = "http://localhost:3000"
+) -> Dict[str, Any]:
     with get_conn() as conn:
         row = conn.execute(
             "SELECT * FROM certificates WHERE certificate_uid = ?",
@@ -760,7 +968,9 @@ def verify_certificate(uid: str, verify_base_url: str = "http://localhost:3000")
         if not row:
             return {"found": False, "valid": False, "certificate": None}
         cert = _row_to_dict(row)
-        verify_url = f"{verify_base_url.rstrip('/')}/#verify/id={cert['certificate_uid']}"
+        verify_url = (
+            f"{verify_base_url.rstrip('/')}/#verify/id={cert['certificate_uid']}"
+        )
         return {
             "found": True,
             "valid": cert["status"] == "valid",
@@ -769,14 +979,20 @@ def verify_certificate(uid: str, verify_base_url: str = "http://localhost:3000")
         }
 
 
-def get_pdf_file_path(uid: str, display_lang: str = "fr", verify_base_url: str = "http://localhost:3000") -> Optional[Path]:
+def get_pdf_file_path(
+    uid: str, display_lang: str = "fr", verify_base_url: str = "http://localhost:3000"
+) -> Optional[Path]:
     with get_conn() as conn:
-        row = conn.execute("SELECT * FROM certificates WHERE certificate_uid = ?", (uid.strip(),)).fetchone()
+        row = conn.execute(
+            "SELECT * FROM certificates WHERE certificate_uid = ?", (uid.strip(),)
+        ).fetchone()
         if not row:
             return None
         cert = _row_to_dict(row)
         # Always regenerate in requested display language to ensure multilingual PDF export
-        rel = generate_certificate_pdf(cert, display_lang=display_lang, verify_base_url=verify_base_url)
+        rel = generate_certificate_pdf(
+            cert, display_lang=display_lang, verify_base_url=verify_base_url
+        )
         full_path = BASE_DIR / rel
         return full_path if full_path.is_file() else None
 
@@ -792,11 +1008,15 @@ def list_notifications(student_id: str) -> List[Dict[str, Any]]:
 
 def mark_notifications_read(student_id: str) -> None:
     with get_conn() as conn:
-        conn.execute("UPDATE notifications SET is_read = 1 WHERE student_id = ?", (student_id,))
+        conn.execute(
+            "UPDATE notifications SET is_read = 1 WHERE student_id = ?", (student_id,)
+        )
         conn.commit()
 
 
-def admin_list_certificates(search: str = "", language: str = "", level: str = "", status: str = "") -> Dict[str, Any]:
+def admin_list_certificates(
+    search: str = "", language: str = "", level: str = "", status: str = ""
+) -> Dict[str, Any]:
     query = "SELECT * FROM certificates WHERE 1=1"
     params: List[Any] = []
     if search:
@@ -816,7 +1036,9 @@ def admin_list_certificates(search: str = "", language: str = "", level: str = "
 
     with get_conn() as conn:
         rows = conn.execute(query, params).fetchall()
-        all_rows = conn.execute("SELECT language, level, status FROM certificates").fetchall()
+        all_rows = conn.execute(
+            "SELECT language, level, status FROM certificates"
+        ).fetchall()
 
     by_lang: Dict[str, int] = {}
     by_level: Dict[str, int] = {}
@@ -842,7 +1064,9 @@ def admin_list_certificates(search: str = "", language: str = "", level: str = "
     }
 
 
-def admin_set_certificate_status(uid: str, status: str, reason: str = "") -> Optional[Dict[str, Any]]:
+def admin_set_certificate_status(
+    uid: str, status: str, reason: str = ""
+) -> Optional[Dict[str, Any]]:
     new_status = "revoked" if status == "revoked" else "valid"
     with get_conn() as conn:
         conn.execute(
@@ -850,5 +1074,7 @@ def admin_set_certificate_status(uid: str, status: str, reason: str = "") -> Opt
             (new_status, reason.strip(), uid.strip()),
         )
         conn.commit()
-        row = conn.execute("SELECT * FROM certificates WHERE certificate_uid = ?", (uid.strip(),)).fetchone()
+        row = conn.execute(
+            "SELECT * FROM certificates WHERE certificate_uid = ?", (uid.strip(),)
+        ).fetchone()
         return _row_to_dict(row)
