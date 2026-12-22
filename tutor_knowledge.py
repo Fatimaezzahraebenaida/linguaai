@@ -343,7 +343,7 @@ _CHANGING = {v for v in _EN_VERBS if en_past(v) != v}
 _ONE = ("brother sister mother father friend son daughter wife husband boss teacher dog cat uncle aunt cousin boy girl man "
         "woman child baby neighbour neighbor grandmother grandfather mum mom dad").split()
 _MANY = "parents friends brothers sisters children people students teachers sons daughters cousins neighbours dogs cats".split()
-_START = r"(?P<pre>^|[.,;!?]\s*|\b(?:because|but|so|when|if|think|think that|know that|says that)\s+)"
+_START = r"(?P<pre>^|[.,;!?]\s*|\b(?:because|yesterday|today|every day|last week|last year|but|so|when|if|think|think that|know that|says that)\s+)"
 _BE = {"i": "am", "he": "is", "she": "is"}
 _OBJ = {"you": "you", "he": "him", "she": "her", "we": "us", "they": "them"}
 _ER = {"tall": "taller", "old": "older", "young": "younger", "big": "bigger", "small": "smaller", "fast": "faster",
@@ -467,9 +467,9 @@ def _ar_prefix(m):
 _MORE = {
     "en": [
         (_START + r"(?P<s>(?:my|your|his|her|our|their|the)\s+(?:" + _alt(_ONE) + r")|it|everybody|everyone|nobody|somebody|someone)\s+(?P<v>"
-         + _alt(_CHANGING) + r")\b", _agree, "singular subject + verb → verb + -s", "subject_verb_agreement",
-         {"fr": "« My brother », « it », « everybody » = 3ᵉ personne du singulier : le verbe prend « -s » (have → has).",
-          "en": "\"My brother\", \"it\", \"everybody\" are third person singular: the verb takes \"-s\" (have → has)."},
+         + _alt(_CHANGING) + r")\b", _agree, "verb form after a singular subject", "subject_verb_agreement",
+         {"fr": "« My brother », « it », « everybody » = 3ᵉ personne du singulier : le verbe prend « -s » au présent (have → has). Si l'action est passée (yesterday…), on met le verbe au passé (had).",
+          "en": "\"My brother\", \"it\", \"everybody\" are third person singular: the verb takes \"-s\" in the present (have → has). For a past action (yesterday…), use the past (had)."},
          "My brother has a car.", "Complete: \"My sister ____ (work) in a bank.\"", "works"),
         (r"\b(everybody|everyone|nobody|somebody|someone)\s+are\b", r"\1 is", "everybody are → everybody is", "subject_verb_agreement",
          {"fr": "« Everybody / nobody » est singulier en anglais.", "en": "\"Everybody / nobody\" is singular."},
