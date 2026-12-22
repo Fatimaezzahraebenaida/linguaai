@@ -33,8 +33,6 @@
       awardedTo: 'Ce certificat est décerné à',
       forCompleting: 'Pour avoir terminé avec succès sa formation personnalisée en',
       atLevel: 'au niveau',
-      duration: "Durée d'apprentissage",
-      daysUnit: 'jours actifs',
       finalScore: 'Note finale',
       progress: 'Progression',
       issuedAt: "Date d'obtention",
@@ -47,11 +45,7 @@
       adminBtn: 'Espace Administrateur',
       validLabel: 'Valide',
       revokedLabel: 'Révoqué',
-      criteriaPrefix: 'Critères configurés :',
-      allLessonsReq: 'Toutes les leçons terminées',
-      oneLessonReq: 'Au moins 1 leçon',
-      activeDaysLbl: 'Jours actifs',
-      reqLessonsLbl: 'Leçons obligatoires',
+      levelRule: 'Pour obtenir le certificat d’un niveau, faites au moins {n} exercices de ce niveau (leçons ou quiz) et dépassez {p} % de bonnes réponses.',
       exercisesDoneLbl: 'Exercices réalisés',
       validatedTag: '(Validé)',
       closeBtn: 'Fermer',
@@ -66,8 +60,6 @@
       adminSub: "Configurez les critères d'obtention, consultez les statistiques et gérez les certificats délivrés.",
       backToCerts: 'Retour à Mes certificats',
       adminCondTitle: "Conditions d'obtention configurables",
-      minDaysLbl: 'Jours actifs minimum',
-      minProgLbl: 'Progression minimum (%)',
       minScoreLbl: 'Note finale minimum (%)',
       minExLbl: 'Exercices minimum',
       saveBtn: 'Enregistrer',
@@ -98,8 +90,6 @@
       awardedTo: 'This certificate is awarded to',
       forCompleting: 'For successfully completing the personalized training in',
       atLevel: 'at level',
-      duration: 'Learning duration',
-      daysUnit: 'active days',
       finalScore: 'Final score',
       progress: 'Progress',
       issuedAt: 'Date of issue',
@@ -112,11 +102,7 @@
       adminBtn: 'Admin Console',
       validLabel: 'Valid',
       revokedLabel: 'Revoked',
-      criteriaPrefix: 'Configured criteria:',
-      allLessonsReq: 'All lessons completed',
-      oneLessonReq: 'At least 1 lesson',
-      activeDaysLbl: 'Active days',
-      reqLessonsLbl: 'Required lessons',
+      levelRule: 'To earn the certificate of a level, do at least {n} exercises at that level (lessons or quizzes) and score above {p}%.',
       exercisesDoneLbl: 'Exercises completed',
       validatedTag: '(Validated)',
       closeBtn: 'Close',
@@ -131,8 +117,6 @@
       adminSub: 'Configure requirements, view statistics, and manage issued certificates.',
       backToCerts: 'Back to My Certificates',
       adminCondTitle: 'Configurable Requirements',
-      minDaysLbl: 'Minimum active days',
-      minProgLbl: 'Minimum progress (%)',
       minScoreLbl: 'Minimum final score (%)',
       minExLbl: 'Minimum exercises',
       saveBtn: 'Save',
@@ -163,8 +147,6 @@
       awardedTo: 'Se otorga este certificado a',
       forCompleting: 'Por haber completado con éxito su formación personalizada en',
       atLevel: 'en el nivel',
-      duration: 'Duración de aprendizaje',
-      daysUnit: 'días activos',
       finalScore: 'Nota final',
       progress: 'Progreso',
       issuedAt: 'Fecha de emisión',
@@ -177,11 +159,7 @@
       adminBtn: 'Espacio Administrador',
       validLabel: 'Válido',
       revokedLabel: 'Revocado',
-      criteriaPrefix: 'Criterios configurados:',
-      allLessonsReq: 'Todas las lecciones completadas',
-      oneLessonReq: 'Al menos 1 lección',
-      activeDaysLbl: 'Días activos',
-      reqLessonsLbl: 'Lecciones obligatorias',
+      levelRule: 'Para obtener el certificado de un nivel, haz al menos {n} ejercicios de ese nivel (lecciones o quiz) y supera el {p} % de aciertos.',
       exercisesDoneLbl: 'Ejercicios realizados',
       validatedTag: '(Validado)',
       closeBtn: 'Cerrar',
@@ -196,8 +174,6 @@
       adminSub: 'Configura los requisitos, consulta las estadísticas y gestiona los certificados emitidos.',
       backToCerts: 'Volver a Mis certificados',
       adminCondTitle: 'Condiciones configurables',
-      minDaysLbl: 'Días activos mínimos',
-      minProgLbl: 'Progreso mínimo (%)',
       minScoreLbl: 'Nota final mínima (%)',
       minExLbl: 'Ejercicios mínimos',
       saveBtn: 'Guardar',
@@ -216,6 +192,7 @@
     },
     ar: {
       pageTitle: 'شهاداتي',
+      levelRule: 'للحصول على شهادة مستوى ما، أنجز {n} تمارين على الأقل في هذا المستوى (دروس أو اختبارات) وتجاوز {p}% من الإجابات الصحيحة.',
       pageSub: 'تابع تقدمك وحمّل شهاداتك الرسمية من منصة LinguaAI.',
       emptyMsg: 'لم تحصل على أي شهادة بعد. واصل التعلم لفتح أول شهادة لك!',
       progressTitle: 'شروط الحصول على الشهادة',
@@ -228,8 +205,6 @@
       awardedTo: 'تُمنح هذه الشهادة إلى',
       forCompleting: 'لإتمامه بنجاح البرنامج التدريبي المخصص في لغة',
       atLevel: 'بالمستوى',
-      duration: 'مدة التعلم',
-      daysUnit: 'يوماً نشطاً',
       finalScore: 'النتيجة النهائية',
       progress: 'نسبة التقدم',
       issuedAt: 'تاريخ الإصدار',
@@ -254,8 +229,6 @@
       awardedTo: 'Questo certificato è conferito a',
       forCompleting: 'Per aver completato con successo la formazione personalizzata in',
       atLevel: 'al livello',
-      duration: 'Durata di apprendimento',
-      daysUnit: 'giorni attivi',
       finalScore: 'Punteggio finale',
       progress: 'Avanzamento',
       issuedAt: 'Data di rilascio',
@@ -280,8 +253,6 @@
       awardedTo: 'Este certificado é concedido a',
       forCompleting: 'Por concluir com êxito a sua formação personalizada em',
       atLevel: 'no nível',
-      duration: 'Duração de aprendizagem',
-      daysUnit: 'dias ativos',
       finalScore: 'Nota final',
       progress: 'Progresso',
       issuedAt: 'Data de emissão',
@@ -356,15 +327,13 @@
             </div>
 
             <div class="cert-practice-summary">
-              <span><strong>${cert.active_days}</strong> ${c.daysUnit}</span>
-              <span>·</span>
-              <span><strong>${cert.lessons_completed || 0}</strong> leçons</span>
-              <span>·</span>
+              ${cert.lessons_completed ? `<span><strong>${cert.lessons_completed}</strong> leçons</span>
+              <span>·</span>` : ''}
               <span><strong>${cert.exercises_completed || 0}</strong> exercices</span>
-              <span>·</span>
-              <span>${c.finalScore} : <strong>${Math.round(cert.final_score)} %</strong></span>
-              <span>·</span>
-              <span>${c.progress} : <strong>${Math.round(cert.progress_percent)} %</strong></span>
+              ${cert.final_score ? `<span>·</span>
+              <span>${c.finalScore} : <strong>${Math.round(cert.final_score)} %</strong></span>` : ''}
+              ${cert.progress_percent ? `<span>·</span>
+              <span>${c.progress} : <strong>${Math.round(cert.progress_percent)} %</strong></span>` : ''}
             </div>
 
             <div class="cert-sig-block">
@@ -383,7 +352,7 @@
                 <div class="cert-official-seal-ring">
                   <span class="cert-seal-top-txt">LINGUAAI · ${cert.level}</span>
                   <span class="cert-seal-center-brand">LinguaAI</span>
-                  <span class="cert-seal-bot-txt">${Math.round(cert.final_score)}% · ${cert.active_days}J</span>
+                  <span class="cert-seal-bot-txt">${Math.round(cert.final_score || cert.progress_percent)}%</span>
                 </div>
               </div>
             </div>
@@ -530,17 +499,17 @@
           try {
             return { lang, evalData: await LinguaEngine.evaluateCertificate(lang) };
           } catch (e) {
-            return { lang, evalData: null };
+            return { lang, evalData: [] };
           }
         })
       );
     } catch (e) {
-      evalResults = targetLangs.map(lang => ({ lang, evalData: null }));
+      evalResults = targetLangs.map(lang => ({ lang, evalData: [] }));
     }
 
     let certificates = [];
     let notifications = [];
-    let settings = { min_active_days: 15, min_progress_percent: 100, min_final_score: 70, require_all_lessons: 1, min_exercises: 3 };
+    let settings = { min_final_score: 70, min_exercises: 5 };
     try {
       const [certRes, notifRes, setRes] = await Promise.all([
         fetch(`/api/certificates?studentId=${encodeURIComponent(user.id)}`),
@@ -632,32 +601,13 @@
         <!-- Requirements Progress per Studied Language -->
         <div class="card">
           <h2 style="font-size:var(--text-xl);margin-bottom:var(--space-2)">${c.progressTitle}</h2>
-          <p style="font-size:var(--text-xs);color:var(--text-muted);margin-bottom:var(--space-6)">
-            ${c.criteriaPrefix} ${settings.min_active_days} ${c.daysUnit} min. · ${settings.min_progress_percent}% ${c.progress} · ${settings.min_final_score}% ${c.finalScore} · ${settings.require_all_lessons ? c.allLessonsReq : c.oneLessonReq} · ${settings.min_exercises} ${c.exercisesDoneLbl} min.
-          </p>
+          <p style="font-size:var(--text-sm);color:var(--text-secondary);margin-bottom:var(--space-6)">${c.levelRule.replace('{n}', settings.min_exercises).replace('{p}', settings.min_final_score)}</p>
 
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--space-5)">
-            ${evalResults.map(({ lang, evalData }) => {
-              let cs = evalData?.criteriaStatus;
-              if (!cs && typeof LinguaEngine.getLanguageCertMetrics === 'function') {
-                const m = LinguaEngine.getLanguageCertMetrics(lang);
-                if (m) {
-                  cs = {
-                    activeDays: { current: m.activeDays, required: settings.min_active_days, met: m.activeDays >= settings.min_active_days },
-                    progressPercent: { current: m.progressPercent, required: settings.min_progress_percent, met: m.progressPercent >= settings.min_progress_percent },
-                    finalScore: { current: m.finalScore, required: settings.min_final_score, met: m.finalScore >= settings.min_final_score },
-                    lessonsCompleted: { current: m.lessonsCompleted, required: settings.require_all_lessons ? m.totalLessons : 1, met: settings.require_all_lessons ? m.lessonsCompleted >= m.totalLessons : m.lessonsCompleted >= 1 },
-                    exercisesCompleted: { current: m.exercisesCompleted, required: settings.min_exercises, met: m.exercisesCompleted >= settings.min_exercises }
-                  };
-                }
-              }
-              if (!cs) return '';
+            ${evalResults.flatMap(({ lang, evalData }) => evalData.map(({ level, criteriaStatus: cs }) => {
               const checks = [
-                { label: c.activeDaysLbl, cur: cs.activeDays.current, req: cs.activeDays.required, unit: '', met: cs.activeDays.met },
-                { label: c.progress, cur: cs.progressPercent.current, req: cs.progressPercent.required, unit: '%', met: cs.progressPercent.met },
-                { label: c.finalScore, cur: cs.finalScore.current, req: cs.finalScore.required, unit: '%', met: cs.finalScore.met },
-                { label: c.reqLessonsLbl, cur: cs.lessonsCompleted.current, req: cs.lessonsCompleted.required, unit: '', met: cs.lessonsCompleted.met },
-                { label: c.exercisesDoneLbl, cur: cs.exercisesCompleted.current, req: cs.exercisesCompleted.required, unit: '', met: cs.exercisesCompleted.met }
+                { label: c.exercisesDoneLbl, cur: cs.exercisesCompleted.current, req: cs.exercisesCompleted.required, unit: '', met: cs.exercisesCompleted.met },
+                { label: c.finalScore, cur: cs.finalScore.current, req: `> ${cs.finalScore.required}`, unit: '%', met: cs.finalScore.met }
               ];
               const metCount = checks.filter(x => x.met).length;
               const overallPct = Math.round((metCount / checks.length) * 100);
@@ -665,7 +615,7 @@
               return `
                 <div style="padding:var(--space-5);background:var(--bg-surface-2);border:1px solid var(--border);border-radius:var(--radius-lg)">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-3)">
-                    <h3 style="font-size:var(--text-lg)">${getLangLabel(lang, uiLang)}</h3>
+                    <h3 style="font-size:var(--text-lg)">${getLangLabel(lang, uiLang)} — ${level}</h3>
                     <span class="badge ${overallPct === 100 ? 'badge-success' : 'badge-primary'}">${overallPct}%</span>
                   </div>
                   <div class="progress-bar" style="margin-bottom:var(--space-4)">
@@ -683,7 +633,7 @@
                   </div>
                 </div>
               `;
-            }).join('')}
+            })).join('')}
           </div>
         </div>
       </div>
@@ -805,27 +755,12 @@
           <h2 style="font-size:var(--text-xl);margin-bottom:var(--space-4)">${c.adminCondTitle}</h2>
           <form id="admin-settings-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--space-4);align-items:end">
             <div>
-              <label class="form-label">${c.minDaysLbl}</label>
-              <input type="number" min="1" id="adm-min-days" class="input" required />
-            </div>
-            <div>
-              <label class="form-label">${c.minProgLbl}</label>
-              <input type="number" min="10" max="100" id="adm-min-prog" class="input" required />
-            </div>
-            <div>
               <label class="form-label">${c.minScoreLbl}</label>
               <input type="number" min="10" max="100" id="adm-min-score" class="input" required />
             </div>
             <div>
               <label class="form-label">${c.minExLbl}</label>
               <input type="number" min="0" id="adm-min-ex" class="input" required />
-            </div>
-            <div>
-              <label class="form-label">${c.reqLessonsLbl}</label>
-              <select id="adm-req-all" class="select">
-                <option value="1">${c.allLessonsReq}</option>
-                <option value="0">${c.oneLessonReq}</option>
-              </select>
             </div>
             <div>
               <button type="submit" class="btn btn-primary w-full">${c.saveBtn}</button>
@@ -867,11 +802,8 @@
 
         if (setRes.ok) {
           const s = (await setRes.json()).settings;
-          document.getElementById('adm-min-days').value = s.min_active_days;
-          document.getElementById('adm-min-prog').value = s.min_progress_percent;
           document.getElementById('adm-min-score').value = s.min_final_score;
           document.getElementById('adm-min-ex').value = s.min_exercises;
-          document.getElementById('adm-req-all').value = String(s.require_all_lessons);
         }
 
         if (listRes.ok) {
@@ -916,7 +848,7 @@
                         <td><code>${cert.certificate_uid}</code></td>
                         <td>${cert.first_name} ${cert.last_name}</td>
                         <td>${getLangLabel(cert.language, 'fr')} · <strong>${cert.level}</strong></td>
-                        <td>${Math.round(cert.final_score)}% · ${cert.active_days}j</td>
+                        <td>${Math.round(cert.final_score)}%</td>
                         <td>${String(cert.issued_at).slice(0, 10)}</td>
                         <td><span class="badge ${cert.status === 'valid' ? 'badge-success' : 'badge-danger'}">${cert.status === 'valid' ? c.validLabel : c.revokedLabel}</span></td>
                         <td style="display:flex;gap:6px;flex-wrap:wrap">
@@ -955,11 +887,8 @@
     document.getElementById('admin-settings-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const payload = {
-        min_active_days: Number(document.getElementById('adm-min-days').value),
-        min_progress_percent: Number(document.getElementById('adm-min-prog').value),
         min_final_score: Number(document.getElementById('adm-min-score').value),
-        min_exercises: Number(document.getElementById('adm-min-ex').value),
-        require_all_lessons: document.getElementById('adm-req-all').value === '1'
+        min_exercises: Number(document.getElementById('adm-min-ex').value)
       };
       const res = await fetch('/api/admin/certificates/settings', {
         method: 'POST',

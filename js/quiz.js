@@ -199,6 +199,7 @@ function renderLesson(id, lang) {
 
   // Start session timer
   window._lessonStartTime = Date.now();
+  window._currentLesson = { id: lesson.id, level: lesson.level, lang };
 }
 
 function renderLessonExercises(exercises, lang) {
@@ -247,10 +248,19 @@ function switchLessonTab(tab) {
   });
 }
 
+/* Saves the first answer given to an exercise: the correction is shown right after it */
+function recordLessonExercise(index, isCorrect) {
+  const card = document.getElementById(`exercise-${index}`);
+  if (!card || card.dataset.recorded || !window._currentLesson) return;
+  card.dataset.recorded = '1';
+  LinguaEngine.recordExercise(window._currentLesson, index, isCorrect);
+}
+
 function checkExerciseAnswer(index, answer, correct, explanation, el) {
   const container = el.closest('[id^="exercise-"]');
   const isCorrect = answer.toLowerCase().trim() === correct.toLowerCase().trim();
   el.classList.add(isCorrect ? 'correct' : 'wrong');
+  recordLessonExercise(index, isCorrect);
 
   // Disable all options in this exercise
   container?.querySelectorAll('.quiz-option').forEach(o => {
@@ -276,7 +286,9 @@ function checkFillBlank(index, correct, explanation) {
   const fb    = document.getElementById(`feedback-${index}`);
   if (!input || !fb) return;
 
+  if (!input.value.trim()) return;
   const isCorrect = input.value.toLowerCase().trim() === correct.toLowerCase().trim();
+  recordLessonExercise(index, isCorrect);
   input.style.borderColor = isCorrect ? 'var(--color-success)' : 'var(--color-danger)';
   fb.style.display = 'flex';
   fb.className = `exercise-feedback ${isCorrect ? 'feedback-correct' : 'feedback-wrong'}`;
