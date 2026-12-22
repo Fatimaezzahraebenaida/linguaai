@@ -7,10 +7,35 @@ in all 6 languages (fr, en, ar, it, pt, es).
 """
 
 import difflib
+import html
 import json
+import os
 import re
+import ssl
 import urllib.parse
 import urllib.request
+
+from tutor_knowledge import (
+    ADVICE, DONT_KNOW, NO_IDEA, EN_IRREGULAR, LESSONS, MINI_EXERCISES, VOCAB, VOCAB_ORDER, THEMES, en_past, en_third, pick_expl, ui,
+)
+
+
+def _build_ssl_context() -> ssl.SSLContext:
+    """Verified HTTPS even when Python ships without root certificates (python.org builds on macOS)."""
+    context = ssl.create_default_context()
+    if not context.cert_store_stats().get("x509_ca"):
+        try:
+            import certifi
+            context.load_verify_locations(certifi.where())
+        except ImportError:
+            for path in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt"):
+                if os.path.isfile(path):
+                    context.load_verify_locations(path)
+                    break
+    return context
+
+
+SSL_CONTEXT = _build_ssl_context()
 
 LANG_NAMES = {
     "fr": {"fr": "français", "en": "French", "ar": "الفرنسية", "it": "francese", "pt": "francês", "es": "francés"},
@@ -160,12 +185,31 @@ def _detect_requested_target_lang(message: str, default_lang: str) -> str:
     return default_lang if default_lang in LANG_NAMES else "fr"
 
 
+# Verbs whose regular pattern would be wrong: never invent a conjugation for them.
+_NOT_REGULAR = re.compile(
+    r"^(fr:(.*(ouvrir|offrir|courir|partir|sortir|dormir|servir|sentir|mentir|mourir|tenir|quérir|cueillir|ueillir|ettre|aître|oire|ire|indre|uire|ivre|oudre|re?prendre|rompre|clure|plaire|taire)|envoyer|.*oir|fuir)"
+    r"|es:(dar|conocer|parecer|poner|salir|traer|venir|oír|dormir|pedir|sentir|servir|seguir|morir|pensar|empezar|comenzar|cerrar|contar|encontrar|volver|perder|entender|jugar|conducir|traducir|caer|creer|leer|.*(gar|car|zar))"
+    r"|it:(dare|stare|dire|bere|venire|uscire|sapere|dovere|tenere|rimanere|salire|scegliere|capire|finire|preferire|pulire|spedire|costruire|.*(care|gare|ciare|giare|iare))"
+    r"|pt:(dar|dizer|trazer|saber|poder|querer|ver|vir|pôr|ler|crer|sair|cair|ouvir|pedir|dormir|sentir|servir|seguir|perder|.*(gar|car|çar|ger|gir)))$")
+
+
 def _conjugate_regular(verb: str, lang: str) -> dict | None:
     v = verb.lower().strip()
+    if lang == "fr" and v in {"partir", "sortir", "dormir", "servir", "sentir", "mentir"}:
+        s, long = v[:-3], v[:-2]
+        aux = ("suis", "es", "est", "sommes", "êtes", "sont") if v in {"partir", "sortir"} else ("ai", "as", "a", "avons", "avez", "ont")
+        agree = ("(e)", "(e)", "(e)", "(e)s", "(e)(s)", "(e)s") if v in {"partir", "sortir"} else ("",) * 6
+        return {
+            "pres": [s + "s", s + "s", s + "t", long + "ons", long + "ez", long + "ent"],
+            "past": [f"{a} {long}i{g}" for a, g in zip(aux, agree)],
+            "fut": [v + e for e in ("ai", "as", "a", "ons", "ez", "ont")],
+        }
+    if _NOT_REGULAR.match(f"{lang}:{v}"):
+        return None
     if lang == "fr" and len(v) > 3 and v.endswith("er"):
         stem = v[:-2]
         return {
-            "pres": [stem + "e", stem + "es", stem + "e", stem + "ons", stem + "ez", stem + "ent"],
+            "pres": [stem + "e", stem + "es", stem + "e", (stem + "e" if stem.endswith("g") else stem[:-1] + "ç" if stem.endswith("c") else stem) + "ons", stem + "ez", stem + "ent"],
             "past": ["ai " + stem + "é", "as " + stem + "é", "a " + stem + "é", "avons " + stem + "é", "avez " + stem + "é", "ont " + stem + "é"],
             "fut": [v + "ai", v + "as", v + "a", v + "ons", v + "ez", v + "ont"],
         }
@@ -217,9 +261,8 @@ def _conjugate_regular(verb: str, lang: str) -> dict | None:
             return {"pres": [stem + "o", stem + "es", stem + "e", stem + "emos", stem + "em", stem + "em"], "past": [stem + "i", stem + "este", stem + "eu", stem + "emos", stem + "eram", stem + "eram"], "fut": [v + "ei", v + "ás", v + "á", v + "emos", v + "ão", v + "ão"]}
         return {"pres": [stem + "o", stem + "es", stem + "e", stem + "imos", stem + "em", stem + "em"], "past": [stem + "i", stem + "iste", stem + "iu", stem + "imos", stem + "iram", stem + "iram"], "fut": [v + "ei", v + "ás", v + "á", v + "emos", v + "ão", v + "ão"]}
     if lang == "en" and re.match(r"^[a-z]{2,}$", v):
-        third = v + "es" if v.endswith(("s", "sh", "ch", "x", "z", "o")) else (v[:-1] + "ies" if v.endswith("y") and v[-2] not in "aeiou" else v + "s")
-        past = v + "d" if v.endswith("e") else v + "ed"
-        return {"pres": [v, v, third, v, v, v], "past": [past] * 6, "fut": ["will " + v] * 6}
+        past = "/".join(dict.fromkeys(EN_IRREGULAR[v])) if v in EN_IRREGULAR else en_past(v)
+        return {"pres": [v, v, en_third(v), v, v, v], "past": [past.split("/")[0]] * 6, "fut": ["will " + v] * 6}
     return None
 
 
@@ -231,6 +274,14 @@ def _tense_label(tense_key: str, ui_lang: str) -> str:
         "fut": {"fr": "Futur", "en": "Future", "es": "Futuro", "it": "Futuro semplice", "pt": "Futuro", "ar": "المستقبل"},
     }
     return labels.get(tense_key, {}).get(ui_lang, tense_key)
+
+
+_NON_VERBS = set(
+    "i you he she it we they je tu il elle nous vous ils elles on comment quoi can could would how what do does "
+    "peux peut pouvez puis tense tenses temps all every me mon ma mes my s il te plait plus parfait perfect simple "
+    "continuous passe present futur puedes puoi pode todos todas tutti then puis also aussi this that ce cet cette "
+    "of for with from is are indicatif conditionnel subjonctif subjunctive conditional give show help want need".split()
+)
 
 
 def _handle_conjugation(message: str, detected_lang: str, target_lang: str) -> str | None:
@@ -263,7 +314,10 @@ def _handle_conjugation(message: str, detected_lang: str, target_lang: str) -> s
         if _strip_accents(low) not in ignore and len(low) >= 2:
             candidates.append(low)
 
-    has_conj_keyword = any(k in msg_norm for k in ["conjug", "cojug", "conju", "coniug", "verbe", "verb", "verbo", "تصريف", "صرف", "فعل"])
+    has_conj_keyword = bool(re.search(r"\b(conjug|cojug|conjuq|coniug)|تصريف|صرف", msg_norm))
+    # Without an explicit request, only a bare list of verbs ("ser et estar", "verbe aller") is a conjugation request.
+    if not has_conj_keyword and ("?" in message or len(tokens) > 5):
+        return None
 
     # Resolve all matching verbs in order, deduplicated
     vocab_keys = list(CONCEPT_MAP.keys()) + [k for d in IRREGULAR_VERBS.values() for k in d.keys()]
@@ -288,7 +342,7 @@ def _handle_conjugation(message: str, detected_lang: str, target_lang: str) -> s
         if direct:
             _add_verb(direct)
             continue
-        if _conjugate_regular(cand, lang_for_verb):
+        if has_conj_keyword and c_norm not in _NON_VERBS and _conjugate_regular(cand, lang_for_verb):
             _add_verb(cand)
             continue
         if has_conj_keyword:
@@ -299,7 +353,8 @@ def _handle_conjugation(message: str, detected_lang: str, target_lang: str) -> s
                     for mapped in CONCEPT_MAP[hit].get(lang_for_verb, [cand]):
                         _add_verb(mapped)
 
-    if not has_conj_keyword and len(resolved_verbs) < 2:
+    if not has_conj_keyword and (len(resolved_verbs) < 1 or len(candidates) > len(resolved_verbs)
+                                 or (len(resolved_verbs) < 2 and not re.search(r"\bverb(e|o)?\b|فعل", msg_norm))):
         return None
     if not resolved_verbs and has_conj_keyword and candidates:
         resolved_verbs = [candidates[0]]
@@ -318,7 +373,12 @@ def _handle_conjugation(message: str, detected_lang: str, target_lang: str) -> s
         for tense_key, forms in data.items():
             lines.append(f"**{_tense_label(tense_key, detected_lang)} :**")
             for p, f in zip(pronouns, forms):
-                lines.append(f"- {p} **{f}**")
+                if lang_for_verb == "fr" and p == "Je" and _strip_accents(f)[:1] in "aeiouyh":
+                    lines.append(f"- J'**{f}**")
+                else:
+                    lines.append(f"- {p} **{f}**")
+        if lang_for_verb == "en" and verb in EN_IRREGULAR:
+            lines.append(f"**Past participle :** {EN_IRREGULAR[verb][1]}")
         sections.append("\n".join(lines))
 
     if not sections:
@@ -337,20 +397,24 @@ def _handle_conjugation(message: str, detected_lang: str, target_lang: str) -> s
 
 def _handle_translation(message: str, detected_lang: str, target_lang: str) -> str | None:
     msg_low = message.lower()
-    if not any(k in msg_low for k in ["tradui", "translate", "traduc", "traduza", "ترجم", "comment dit-on", "how do you say", "c'est quoi en"]):
+    if not any(k in msg_low for k in ["tradui", "translate", "traduc", "traduza", "ترجم", "comment dit-on", "comment on dit", "comment dire", "how do you say", "how to say", "c'est quoi en", "cómo se dice", "come si dice", "como se diz", "كيف نقول", "كيف أقول"]):
         return None
 
     dest = _detect_requested_target_lang(message, target_lang or ("en" if detected_lang == "fr" else "fr"))
-    # Extract phrase after ':' or quotes or translation keyword
-    phrase = ""
-    quoted = re.findall(r"[«\"'“]([^»\"'”]+)[»\"'”]", message)
+    # Extract phrase between quotes, after ':' or after the translation keyword
+    quoted = re.findall(r"[«\"“]\s*([^»\"”]+?)\s*[»\"”]|(?<!\w)'([^']+)'(?!\w)", message)
     if quoted:
-        phrase = quoted[0].strip()
+        phrase = (quoted[0][0] or quoted[0][1]).strip()
     elif ":" in message:
         phrase = message.split(":", 1)[1].strip()
     else:
-        phrase = re.sub(r"^(traduis|tradui|translate|traduce|traduci|traduza|ترجم)\s+", "", message, flags=re.I)
-        phrase = re.sub(r"\s+(en|into|to|in|em|a|إلى|الى)\s+[\w\u0600-\u06FF]+.*$", "", phrase, flags=re.I).strip()
+        names = "|".join(re.escape(a) for al in LANG_ALIASES.values() for a in al)
+        link = r"(?:en|into|to|in|em|al|a|na|إلى|الى|ب)"
+        phrase = re.sub(r"^.*?(traduis(?:-moi)?|traduire|traduction de|translate|traduce|traducir|traduci|traduza|traduz|ترجم|"
+                        r"comment dit-on|comment on dit|comment dire|how do you say|how to say|c'est quoi|cómo se dice|"
+                        r"come si dice|como se diz|كيف نقول|كيف أقول)\s+", "", message, flags=re.I)
+        phrase = re.sub(rf"^{link}\s+(?:l')?(?:{names})\s+", "", phrase, flags=re.I)
+        phrase = re.sub(rf"\s+{link}\s*(?:l')?(?:{names})\W*$", "", phrase, flags=re.I).strip(" ?!.")
 
     if not phrase or len(phrase) < 2:
         return None
@@ -358,53 +422,210 @@ def _handle_translation(message: str, detected_lang: str, target_lang: str) -> s
     src = detected_lang
     if src == dest:
         src = "en" if dest != "en" else "fr"
+    translated = _translate(phrase, src, dest)
+    if not translated:
+        return None
+    dest_name = LANG_NAMES.get(dest, {}).get(detected_lang, dest)
+    return f"🌍 **({dest_name})** : **{translated}**\n\n*« {phrase} » → {translated}*"
 
-    url = f"https://api.mymemory.translated.net/get?q={urllib.parse.quote(phrase)}&langpair={urllib.parse.quote(src + '|' + dest)}"
+
+def _translate(phrase: str, src: str, dest: str) -> str | None:
+    url = f"https://api.mymemory.translated.net/get?q={urllib.parse.quote(phrase[:450])}&langpair={urllib.parse.quote(src + '|' + dest)}"
     try:
-        with urllib.request.urlopen(url, timeout=8) as resp:
+        with urllib.request.urlopen(url, timeout=6, context=SSL_CONTEXT) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            translated = (data.get("responseData") or {}).get("translatedText", "").strip()
-            if translated:
-                dest_name = LANG_NAMES.get(dest, {}).get(detected_lang, dest)
-                return f"🌍 **({dest_name})** : **{translated}**\n\n*« {phrase} » → {translated}*"
+        text = html.unescape((data.get("responseData") or {}).get("translatedText") or "").strip()
+        if str(data.get("responseStatus")) != "200" or "MYMEMORY WARNING" in text.upper():
+            return None
+        return text or None
     except Exception:
-        pass
+        return None
+
+
+# ---------------------------------------------------------------------------
+# Grammar lessons, follow-ups, exercise answers, corrections, vocabulary
+# ---------------------------------------------------------------------------
+_ASK_RE = re.compile(
+    r"\?|؟|\b(expli\w*|spieg\w*|difference\w*|diferenc\w*|differenz\w*|regles?|rules?|regola|regla|regra|quand|when|"
+    r"comment|how|cuando|como|quando|come|vs|versus|utilis\w*|cours|lecon|lesson|grammar|grammaire|apprend\w*|"
+    r"teach|what|c'est quoi|parle-moi|rappel\w*|comprend\w*|understand)\b|اشرح|شرح|الفرق|ما هي|ما هو|متى|قاعدة")
+_MORE_RE = re.compile(r"\b(autres? exemples?|(?:another|more) examples?|otros? ejemplos?|(?:altro|altri) esemp\w+|outros? exemplos?)\b|مثال")
+_SIMPLER_RE = re.compile(r"plus simple|simplifi|simpl(er|y|ify)|mas simple|mas facil|piu semplic|mais simples|pas compris|don'?t understand|no entiendo|non capisco|nao entendi|أبسط|لم أفهم")
+_COMMAND_RE = re.compile(
+    r"\?|؟|\b(expli\w*|spieg\w*|conjug\w*|coniug\w*|tradu\w*|translate|corrig\w*|correct|corregg\w*|give me|donne\w*|fais\w*|"
+    r"dame|dammi|hazme|fammi|exerci\w*|ejercicio|eserciz\w*|vocab\w*|merci|thanks?|gracias|grazie|obrigad\w|oui|non|ok|yes|bonjour|hello|hola|ciao)\b|تمرين|اشرح|ترجم|صحح")
+
+
+def _find_lesson(message: str, target_lang: str) -> dict | None:
+    norm = _strip_accents(message)
+    lang = _detect_requested_target_lang(message, target_lang)
+    for text in (norm, message.lower()):
+        hits = [l for l in LESSONS if l["re"].search(text)]
+        if hits:
+            return next((l for l in hits if l["lang"] == lang), None) or next(
+                (l for l in hits if l["lang"] == target_lang), None) or hits[0]
     return None
 
 
-def _handle_grammar(message: str, detected_lang: str) -> str | None:
-    low = _strip_accents(message)
-    if ("passe simple" in low or "passé simple" in message.lower()) and "imparfait" in low:
-        replies = {
-            "fr": "📐 **Passé simple vs Imparfait :**\n\n- **Imparfait** : action habituelle, description ou action en cours dans le passé (*Il **pleuvait** quand je suis sorti* ; *Quand j'étais petit, je **jouais** au foot*).\n- **Passé simple** : action ponctuelle, brève et achevée dans un récit littéraire (*Soudain, il **ouvrit** la porte*).\n\n💡 À l'oral, on remplace le passé simple par le **passé composé** (*il a ouvert*).",
-            "en": "📐 **Passé simple vs Imparfait (French):**\n\n- **Imparfait**: ongoing background, habits, descriptions (*Il pleuvait*).\n- **Passé simple**: sudden, completed action in formal/literary writing (*Il ouvrit la porte*).",
-        }
-        return replies.get(detected_lang, replies["fr"])
-    if "ser" in low and "estar" in low:
-        return "📐 **Ser vs Estar (Español) :**\n\n- **SER** : identité, profession, nationalité, heure, caractéristique durable (*Soy médico*, *Es las tres*).\n- **ESTAR** : lieu géographique, état physique/émotionnel temporaire (*Estoy en casa*, *Está cansada*)."
-    if "present perfect" in low or ("since" in low and "for" in low):
-        return "📐 **Present Perfect (English) :**\n\n- Structure : `have / has + past participle` (*I have lived here for 5 years*).\n- **Since** = point de départ (*since 2020*), **For** = durée (*for 3 years*)."
-    if "por" in low and "para" in low:
-        return "📐 **Por vs Para :**\n\n- **Por** : cause, moyen, durée (*Gracias por tu ayuda*, *por la mañana*).\n- **Para** : but, destinataire, direction (*Este regalo es para ti*, *para aprender*)."
+def _render_lesson(lesson: dict, exp_lang: str, examples: list, simple: bool = False) -> str:
+    text = lesson.get(exp_lang) or lesson["fr"]
+    head = f"### 📐 {lesson['title']}"
+    if simple:
+        text = f"**{ui('simple', exp_lang)} :** " + text.split("\n")[0]
+    ex = "\n".join(f"- {e}" for e in examples)
+    return f"{head}\n{text}\n\n**{ui('examples', exp_lang)} :**\n{ex}\n\n🎯 **{ui('try', exp_lang)} :** {lesson['exercise']['question']}"
+
+
+def _handle_grammar(message: str, target_lang: str, exp_lang: str) -> str | None:
+    if not _ASK_RE.search(_strip_accents(message)) and not _ASK_RE.search(message) and len(message.split()) > 5:
+        return None
+    lesson = _find_lesson(message, target_lang)
+    return _render_lesson(lesson, exp_lang, lesson["examples"][:2]) if lesson else None
+
+
+def _recent_lesson(history: list | None) -> dict | None:
+    for item in reversed((history or [])[-8:]):
+        if item.get("role") == "assistant":
+            for lesson in LESSONS:
+                if f"📐 {lesson['title']}\n" in item.get("content", ""):
+                    return lesson
     return None
+
+
+def _recent_mini(history: list | None) -> dict | None:
+    last = next((m.get("content", "") for m in reversed(history or []) if m.get("role") == "assistant"), "")
+    return next((e for e in MINI_EXERCISES if e["question"] in last), None)
+
+
+def _handle_followup(message: str, history: list | None, exp_lang: str) -> str | None:
+    norm = _strip_accents(message)
+    more = _MORE_RE.search(norm) or _MORE_RE.search(message)
+    simpler = _SIMPLER_RE.search(norm) or _SIMPLER_RE.search(message)
+    if not (more or simpler):
+        return None
+    lesson = _recent_lesson(history)
+    if lesson:
+        return _render_lesson(lesson, exp_lang, lesson["examples"][2:] if more else lesson["examples"][:1], simple=bool(simpler))
+    mini = _recent_mini(history)
+    if mini and mini.get("explanations"):
+        return (f"**{ui('simple', exp_lang)} :** {pick_expl(mini['explanations'], exp_lang)}\n\n"
+                f"**{ui('examples', exp_lang)} :**\n- {mini['example']}\n\n🎯 **{ui('try', exp_lang)} :** {mini['question']}")
+    return ui("which", exp_lang)
+
+
+def _handle_exercise_answer(message: str, history: list | None, exp_lang: str) -> tuple[str, list] | None:
+    """Mark the student's answers when the previous tutor message contained exercises."""
+    last = next((m.get("content", "") for m in reversed(history or []) if m.get("role") == "assistant"), "")
+    if not last or _COMMAND_RE.search(_strip_accents(message)) or _COMMAND_RE.search(message):
+        return None
+    pending = {}
+    for ex in [e for bank in EXERCISE_BANK.values() for e in bank] + MINI_EXERCISES:
+        if ex["question"] in last:
+            options_shown = not ex["options"] or all(str(o) in last for o in ex["options"])
+            if options_shown:
+                pending.setdefault(ex["question"], ex)
+    exercises = sorted(pending.values(), key=lambda e: last.index(e["question"]))
+    if not exercises:
+        return None
+    if DONT_KNOW.search(_strip_accents(message)) or DONT_KNOW.search(message):
+        lines = []
+        for ex in exercises:
+            note = pick_expl(ex.get("explanations") or ex.get("explanation", ""), exp_lang)
+            lines.append(f"💡 {ex['question']}\n→ **{ex['answer']}**" + (f"\n📝 {note}" if note else ""))
+        return "\n\n".join(lines) + f"\n\n{ui('next', exp_lang)}", []
+
+    numbered = re.findall(r"(?:^|[\s,;])(\d)\s*[:.)\-]\s*(.+?)(?=[\s,;]+\d\s*[:.)\-]|$)", message, flags=re.S)
+    if numbered:
+        pairs = [(exercises[int(n) - 1], a) for n, a in numbered if 0 < int(n) <= len(exercises)]
+    else:
+        lines = [x.strip() for x in message.splitlines() if x.strip()]
+        if len(lines) == len(exercises):
+            pairs = list(zip(exercises, lines))
+        else:
+            match = next((e for e in exercises if evaluate_exercise_answer(e, message)["correct"]), exercises[0])
+            pairs = [(match, message)]
+
+    results, tags = [], []
+    for ex, answer in pairs:
+        answer = answer.strip(" ,;")
+        correct = evaluate_exercise_answer(ex, answer)["correct"]
+        filled = re.search(r"[\"«]\s*([^\"»]*____[^\"»]*?)\s*[\"»]", ex["question"])
+        if not correct and filled:  # the student rewrote the whole sentence
+            full = re.sub(r"____(\s*\([^)]*\))?", ex["answer"], filled.group(1))
+            correct = evaluate_exercise_answer({"answer": full}, answer)["correct"]
+            if not correct and not numbered and len(answer.split()) > len(ex["answer"].split()) + 1 \
+                    and difflib.SequenceMatcher(None, full.lower().split(), answer.lower().split()).ratio() < 0.6:
+                return None  # not an answer: the student simply continues the conversation
+        elif not correct and not filled and not numbered \
+                and difflib.SequenceMatcher(None, ex["answer"].lower(), answer.lower()).ratio() < 0.4:
+            return None
+        note = pick_expl(ex.get("explanations") or ex.get("explanation", ""), exp_lang)
+        if correct:
+            results.append(f"✅ **{ui('correct', exp_lang)}** {ex['answer']}")
+        else:
+            results.append(f"❌ {answer}\n{ui('wrong', exp_lang)} **{ex['answer']}**." + (f"\n📝 {note}" if note else ""))
+            tags.append(ex["concept"])
+    if not results:
+        return None
+    return "\n\n".join(results) + f"\n\n{ui('next', exp_lang)}", tags
+
+
+def _handle_advice(message: str, exp_lang: str) -> str | None:
+    """Practical advice when the student asks how to learn better."""
+    norm = _strip_accents(message)
+    asks = re.search(r"\?|؟|^\W*(comment|how|como|come|كيف)\b|conseil|advice|\btips?\b|\b(aide[- ]moi|help me|ayudame|aiutami|ajuda-me)\b|ساعدني", norm)
+    about_study = re.search(r"\b(je veux|j'aimerais|i want|i need|quiero|voglio|quero)\b.*\b(anglais|francais|espagnol|italien|portugais|arabe|english|french|"
+                            r"spanish|italian|portuguese|arabic|ingles|frances|espanol|italiano|portugues|prononciation|pronunciation|accent)\b", norm)
+    if not (asks or about_study):
+        return None
+    return next((pick_expl(texts, exp_lang) for rx, texts in ADVICE if rx.search(norm) or rx.search(message)), None)
+
+
+def _handle_correction_request(message: str, target_lang: str, exp_lang: str, darija_mode: bool) -> tuple[str, list] | None:
+    m = re.match(r"^\W*(?:peux-tu |can you |please )?(corrige[rz]?(?:-moi)?|correct|corrija|corrígeme|correggi|صحح)\b"
+                 r"(?:\s+(?:cette phrase|ma phrase|this sentence|my sentence|esta frase|questa frase|mi frase|هذه الجملة|the sentence|la phrase))?\s*:?\s*(.+)$",
+                 message, flags=re.I | re.S)
+    if not m:
+        return None
+    sentence = m.group(2).strip(" \"«»“”")
+    if len(sentence.split()) < 2:
+        return None
+    block, tags = detect_and_correct_errors(sentence, target_lang, exp_lang, darija_mode)
+    return (block, tags) if block else (ui("no_error", exp_lang), [])
+
+
+def _handle_vocabulary(message: str, target_lang: str, topic: str, exp_lang: str) -> str | None:
+    if not re.search(r"vocab|\bmots? (sur|de)\b|\bwords (about|for)\b|palabras|parole|palavras|مفردات|كلمات", _strip_accents(message)):
+        return None
+    if target_lang not in VOCAB_ORDER:
+        return None
+    norm = _strip_accents(message)
+    aliases = {"food": "nourriture|aliment|cuisine", "travel": "voyage|transport", "work": "travail|metier|business", "family": "famille", "study": "etude|ecole"}
+    theme = next((k for k, a in aliases.items() if re.search(a, norm)), None) or next(
+        (k for k in VOCAB if re.search(THEMES[k][0], message, flags=re.I)), None) or (topic if topic in VOCAB else "food")
+    t = VOCAB_ORDER.index(target_lang)
+    e = VOCAB_ORDER.index(exp_lang if exp_lang != target_lang and exp_lang in VOCAB_ORDER else ("fr" if target_lang != "fr" else "en"))
+    rows = "\n".join(f"- **{r[t]}** : {r[e]}" for r in VOCAB[theme])
+    return f"### 📚 {ui('vocab', exp_lang)}\n{rows}\n\n✍️ {ui('use_word', exp_lang)}"
 
 
 def _handle_wikipedia_general(message: str, detected_lang: str) -> str | None:
     clean = re.sub(r"[?!؟.,]+$", "", message.strip())
-    # Extract core topic from common question prefixes
-    topic = re.sub(
-        r"^(qui est|qu'est-ce que|c'est quoi|pourquoi|comment|what is|who is|why is|qué es|quién es|cosa è|o que é|ما هو|من هو)\s+",
-        "",
-        clean,
-        flags=re.I,
-    ).strip()
+    # Only real "who is / what is" questions: anything else is conversation
+    m = re.match(
+        r"^(qui (?:est|était)|qu'est[- ]ce que? (?:c'est )?|c'est quoi|what (?:is|are)|who (?:is|was)|qué es|quién (?:es|fue)|"
+        r"cosa è|cos'è|chi è|o que é|quem é|ما هو|ما هي|من هو|من هي)\s*(?:que\s+|qu')?(?:l'|la\s|le\s|les\s|un\s|une\s|the\s|an?\s|el\s|il\s|o\s)?(.+)$",
+        clean, flags=re.I)
+    if not m or re.search(r"\b(your|my|you|ton|ta|tes|mon|ma|tu|tuo|mio|mi|teu|meu|time|heure|difference|différence|this|that|ça|cela)\b", clean, re.I):
+        return None
+    topic = m.group(2).strip()
     if not topic or len(topic) < 2 or len(topic.split()) > 6:
         return None
     wiki_lang = detected_lang if detected_lang in LANG_NAMES else "fr"
     url = f"https://{wiki_lang}.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(topic.replace(' ', '_'))}"
     req = urllib.request.Request(url, headers={"User-Agent": "LinguaAI/1.0"})
     try:
-        with urllib.request.urlopen(req, timeout=6) as resp:
+        with urllib.request.urlopen(req, timeout=6, context=SSL_CONTEXT) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             extract = (data.get("extract") or "").strip()
             if extract:
@@ -414,7 +635,14 @@ def _handle_wikipedia_general(message: str, detected_lang: str) -> str | None:
     return None
 
 
-from tutor_pedagogy import generate_conversational_reply, generate_exercise
+from tutor_pedagogy import (
+    EXERCISE_BANK,
+    detect_and_correct_errors,
+    evaluate_exercise_answer,
+    generate_conversational_reply,
+    generate_exercise,
+    social_reply,
+)
 
 
 def _handle_exercise_request(
@@ -424,13 +652,17 @@ def _handle_exercise_request(
     user_level: str = "A1",
     topic: str = "daily_life",
     explanation_lang: str | None = None,
+    history: list | None = None,
 ) -> str | None:
     msg_norm = _strip_accents(message)
     ex_keywords = [
         "exercice", "exercise", "ejercicio", "esercizio", "exercicio",
         "تمرين", "تمارين", "تدريب", "تدريبات",
     ]
-    if not any(k in msg_norm or k in message.lower() for k in ex_keywords):
+    last = next((m.get("content", "") for m in reversed(history or []) if m.get("role") == "assistant"), "")
+    accepts = re.match(r"^\W*(oui|yes|yeah|ok|d'accord|si|sí|sim|certo|claro|sure|نعم)\b", message.lower())
+    wants_next = bool(accepts) and len(message.split()) <= 4 and any(ui("next", code) in last for code in LANG_NAMES)
+    if not wants_next and not any(k in msg_norm or k in message.lower() for k in ex_keywords):
         return None
 
     all_langs = ["fr", "en", "es", "it", "pt", "ar"]
@@ -454,30 +686,43 @@ def _handle_exercise_request(
 
     exp_lang = explanation_lang or detected_lang or "fr"
     sections = []
+    lesson = _find_lesson(message, target_lang) or _recent_lesson(history)
+    choices = {"fr": "Choix", "en": "Options", "es": "Opciones", "it": "Opzioni", "pt": "Opções", "ar": "الاختيارات"}.get(exp_lang, "Choix")
+    hint = {"fr": "Indice", "en": "Hint", "es": "Pista", "it": "Suggerimento", "pt": "Dica", "ar": "تلميح"}.get(exp_lang, "Indice")
 
     if len(langs) > 1:
         # 1 targeted exercise per requested language (covers all 6 languages cleanly)
         ex_types = ["mcq", "fill_blank", "conjugation"]
         for idx, code in enumerate(langs):
-            ex = generate_exercise(code, user_level, topic, ex_types[idx % len(ex_types)], [], exp_lang)
+            ex = generate_exercise(code, user_level, ex_types[idx % len(ex_types)], [], topic)
             lang_label = LANG_NAMES.get(code, {}).get(exp_lang, code.upper())
             block = [f"### {lang_label} ({user_level})", f"**{ex.get('question', '')}**"]
             if ex.get("options"):
-                block.append("Choix : " + " | ".join(str(o) for o in ex["options"]))
+                block.append(f"{choices} : " + " | ".join(str(o) for o in ex["options"]))
             if ex.get("hint"):
-                block.append(f"*Indice : {ex['hint']}*")
+                block.append(f"*{hint} : {ex['hint']}*")
             sections.append("\n".join(block))
     else:
         code = langs[0]
         lang_label = LANG_NAMES.get(code, {}).get(exp_lang, code.upper())
         sections.append(f"### Exercices — {lang_label} ({user_level})")
-        for idx, ex_type in enumerate(["mcq", "fill_blank", "conjugation"], start=1):
-            ex = generate_exercise(code, user_level, topic, ex_type, [], exp_lang)
+        plural = re.search(r"exercices|exercises|ejercicios|esercizi\b|exercicios|تمارين|تدريبات|\b[2-9]\b", msg_norm)
+        seen = "\n".join(m.get("content", "") for m in (history or []) if m.get("role") == "assistant")
+        picked = {}
+        if lesson and lesson["lang"] == code and lesson["exercise"]["question"] not in seen:
+            picked[lesson["exercise"]["question"]] = lesson["exercise"]
+        for attempt in range(40):  # distinct exercises, not already seen in this conversation when possible
+            if len(picked) >= (3 if plural else 1):
+                break
+            ex = generate_exercise(code, user_level, ("mcq", "fill_blank", "auto")[len(picked)] if attempt < 10 else "auto", [], topic)
+            if attempt >= 25 or ex["question"] not in seen:
+                picked.setdefault(ex["question"], ex)
+        for idx, ex in enumerate(picked.values(), start=1):
             block = [f"**{idx}. {ex.get('question', '')}**"]
             if ex.get("options"):
-                block.append("Choix : " + " | ".join(str(o) for o in ex["options"]))
+                block.append(f"{choices} : " + " | ".join(str(o) for o in ex["options"]))
             if ex.get("hint"):
-                block.append(f"*Indice : {ex['hint']}*")
+                block.append(f"*{hint} : {ex['hint']}*")
             sections.append("\n".join(block))
 
     footer = {
@@ -505,25 +750,48 @@ def generate_fallback_reply(
     history: list | None = None,
 ) -> tuple[str, list]:
     """Try intelligent local/free fallbacks when the primary LLM is unavailable or rate-limited."""
+    lang = target_lang or detected_lang
+    exp_lang = explanation_lang or detected_lang
+    in_roleplay = bool(scenario and scenario != "free")
+
     for handler in (
-        lambda: _handle_exercise_request(message, detected_lang, target_lang, user_level, topic, explanation_lang),
-        lambda: _handle_conjugation(message, detected_lang, target_lang),
-        lambda: _handle_grammar(message, detected_lang),
+        lambda: _handle_exercise_answer(message, history, exp_lang),
+        lambda: pick_expl(NO_IDEA, exp_lang) if not in_roleplay and DONT_KNOW.search(_strip_accents(message)) else None,
+        lambda: _handle_followup(message, history, exp_lang),
+        lambda: _handle_correction_request(message, lang, exp_lang, darija_mode),
+        lambda: _handle_exercise_request(message, detected_lang, lang, user_level, topic, exp_lang, history),
         lambda: _handle_translation(message, detected_lang, target_lang),
-        lambda: _handle_wikipedia_general(message, detected_lang),
+        lambda: _handle_conjugation(message, detected_lang, target_lang),
+        lambda: _handle_grammar(message, lang, exp_lang),
+        lambda: None if in_roleplay else _handle_advice(message, exp_lang),
+        lambda: _handle_vocabulary(message, lang, topic, exp_lang),
+        lambda: None if in_roleplay else social_reply(message, lang),
+        lambda: None if in_roleplay else _handle_wikipedia_general(message, detected_lang),
     ):
         res = handler()
         if res:
-            return res, []
+            return res if isinstance(res, tuple) else (res, [])
 
-    return generate_conversational_reply(
+    # The student wrote in another language: show how to say it, then continue in the learning language.
+    if not in_roleplay and (re.search(r"[?؟]\s*$", message)
+                            or re.search(r"\b(conjug|coniug)|صرف", _strip_accents(message))):
+        return ui("offline", exp_lang), []
+    romance = {"es", "it", "pt"}
+    prefix = ""
+    if detected_lang != lang and lang in LANG_NAMES and not {detected_lang, lang} <= romance and len(message.split()) >= 3:
+        translated = _translate(message, detected_lang, lang)
+        if translated:
+            prefix = f"💬 {ui('say_it', exp_lang)} : **{translated}**\n\n"
+
+    reply, tags = generate_conversational_reply(
         message=message,
-        target_lang=target_lang or detected_lang,
+        target_lang=lang,
         user_level=user_level,
         scenario=scenario,
         topic=topic,
-        explanation_lang=explanation_lang or detected_lang,
+        explanation_lang=exp_lang,
         darija_mode=darija_mode,
         correction_mode=correction_mode,
         history=history,
     )
+    return prefix + reply, tags
