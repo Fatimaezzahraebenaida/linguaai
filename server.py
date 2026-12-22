@@ -11,6 +11,7 @@ import os
 import re
 import socket
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -18,7 +19,7 @@ from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from tutor_fallback import generate_fallback_reply
+from tutor_fallback import SSL_CONTEXT, generate_fallback_reply
 import cert_service
 from tutor_pedagogy import (
     evaluate_exercise_answer,
@@ -183,6 +184,16 @@ def detect_language(text: str, fallback: str = "fr") -> str:
 # ---------------------------------------------------------------------------
 # Pedagogical System Prompt
 # ---------------------------------------------------------------------------
+_LEVEL_GUIDE = {
+    "A1": "Level A1: very short sentences, everyday words, present tense; translate difficult words into the explanation language.",
+    "A2": "Level A2: simple sentences, common words, basic past and future; briefly explain new words.",
+    "B1": "Level B1: natural everyday language, varied tenses, some common idioms.",
+    "B2": "Level B2: fluent, nuanced language; ask for opinions and arguments.",
+    "C1": "Level C1: rich, idiomatic language; work on register, precision and nuance.",
+    "C2": "Level C2: native-like language; refine style, subtleties and rare structures.",
+}
+
+
 def build_system_prompt(
     detected_lang: str,
     target_lang: str,
@@ -244,6 +255,17 @@ STUDENT CONTEXT:
 - Current mode: {mode} | Topic: {topic}{scenario_note}{profile_note}
 - Correction preference: {correction_note}
 
+HOW TO ANSWER (most important):
+1. Identify what the student really wants: a direct question, a correction, a translation, a conjugation, an exercise, or just conversation. Answer THAT first, precisely and completely.
+2. Use the conversation history: "another example", "simpler", "why?" or a short answer always refers to the previous messages. If your last message contained an exercise, mark the student's answer (right or wrong, and why) before moving on.
+3. Be concise: 2-5 sentences for conversation; for grammar, one simple rule, 2-3 examples in {target_name}, then one mini exercise. Never repeat a question you already asked.
+4. {_LEVEL_GUIDE.get(user_level, _LEVEL_GUIDE["A1"])}
+5. If the message contains no mistake, do not invent one. If you are unsure of a rule or fact, say so.
+6. End with exactly ONE relevant question or mini exercise linked to what the student just said.
+7. If the student writes in a language other than {target_name}, understand it, show how to say it in {target_name}, and encourage them to try.
+8. Formatting: short paragraphs, **bold** for key words, "- " lists, "### " headings and simple tables only. No HTML.
+9. Only if you corrected mistakes, add a very last line listing the concepts in snake_case, exactly like: [[TAGS: past_simple, articles]]. Never mention this line.
+
 TEACHING BEHAVIOR:
 - Act as an active teacher: ask contextual follow-up questions, encourage longer answers, introduce useful vocabulary naturally, and adapt difficulty.
 - Support grammar rules, conjugation tables, vocabulary trainer (synonyms, antonyms, idioms, nuances), reading comprehension, writing feedback, and personalized exercises.
@@ -281,11 +303,69 @@ def resolve_provider() -> str:
     return "pollinations"
 
 
+# Default models, tried in order (a provider may retire a model at any time).
+DEFAULT_MODELS = {
+    "gemini": ["gemini-flash-latest", "gemini-3.8-flash"],
+    "openai": ["gpt-4o-mini"],
+    "groq": ["openai/gpt-oss-120b", "qwen/qwen3.6-27b"],
+    "pollinations": ["openai-fast"],
+}
+_cooldown_until: dict = {}
+
+
+def provider_chain() -> list:
+    """Preferred provider first, then every other configured one, then the free service."""
+    chain = [resolve_provider()]
+    for name, key in (("gemini", "GEMINI_API_KEY"), ("groq", "GROQ_API_KEY"), ("openai", "OPENAI_API_KEY")):
+        if os.environ.get(key) and name not in chain:
+            chain.append(name)
+    if "pollinations" not in chain:
+        chain.append("pollinations")
+    return chain
+
+
+def _models_for(provider: str) -> list:
+    custom = os.environ.get("LLM_MODEL", "").strip()
+    models = [custom] if custom and provider == resolve_provider() else []
+    return models + [m for m in DEFAULT_MODELS[provider] if m not in models]
+
+
+def ask_llm(system_prompt: str, history: list, message: str, timeout: float) -> tuple[str, str]:
+    """Try each provider/model within one global time budget. Returns (text, provider)."""
+    deadline = time.monotonic() + timeout
+    last_error = None
+    for provider in provider_chain():
+        if _cooldown_until.get(provider, 0) > time.monotonic():
+            continue
+        for model in _models_for(provider):
+            remaining = deadline - time.monotonic()
+            if remaining < 2:
+                raise TimeoutError("LLM_TIME_BUDGET_EXCEEDED")
+            try:
+                text = _call_provider_text(provider, system_prompt, history, message, remaining, model)
+                if text:
+                    return text, provider
+                last_error = ValueError("EMPTY_LLM_RESPONSE")
+            except PermissionError as err:  # quota reached: skip this provider for a while
+                last_error = err
+                _cooldown_until[provider] = time.monotonic() + (45 if provider == "pollinations" else 20)
+                break
+            except TimeoutError as err:
+                last_error = err
+                break
+            except Exception as err:  # retired/unknown model, bad payload...: try the next model
+                last_error = err
+                if provider == "pollinations":
+                    _cooldown_until[provider] = time.monotonic() + 45
+            sys.stderr.write(f"[LinguaAI] {provider}/{model}: {str(last_error)[:200]}\n")
+    raise last_error or RuntimeError("NO_LLM_AVAILABLE")
+
+
 def _http_post_json(url: str, payload: dict, headers: dict, timeout: float):
     data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout, context=SSL_CONTEXT) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
             return resp.status, raw
     except urllib.error.HTTPError as err:
@@ -297,12 +377,13 @@ def _http_post_json(url: str, payload: dict, headers: dict, timeout: float):
         raise TimeoutError(f"API_TIMEOUT_OR_NETWORK: {err}") from err
 
 
-def call_gemini(system_prompt: str, history: list, message: str, timeout: float) -> str:
+def call_gemini(system_prompt: str, history: list, message: str, timeout: float, model: str) -> str:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    model = os.environ.get("LLM_MODEL", "").strip() or "gemini-2.0-flash"
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
 
     contents = []
+    if history and history[0]["role"] == "assistant":  # Gemini expects the user to speak first
+        contents.append({"role": "user", "parts": [{"text": "(start of the lesson)"}]})
     for item in history:
         role = "model" if item["role"] == "assistant" else "user"
         contents.append({"role": role, "parts": [{"text": item["content"]}]})
@@ -315,26 +396,20 @@ def call_gemini(system_prompt: str, history: list, message: str, timeout: float)
     }
     _, raw = _http_post_json(url, payload, {"Content-Type": "application/json"}, timeout)
     parsed = json.loads(raw)
-    text = (
-        parsed.get("candidates", [{}])[0]
-        .get("content", {})
-        .get("parts", [{}])[0]
-        .get("text", "")
-    )
+    candidate = (parsed.get("candidates") or [{}])[0]
+    parts = (candidate.get("content") or {}).get("parts") or []
+    text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
     return text.strip()
 
 
-def call_openai_compatible(provider: str, system_prompt: str, history: list, message: str, timeout: float) -> str:
+def call_openai_compatible(provider: str, system_prompt: str, history: list, message: str, timeout: float, model: str) -> str:
     if provider == "groq":
         api_key = os.environ.get("GROQ_API_KEY", "").strip()
         url = "https://api.groq.com/openai/v1/chat/completions"
-        default_model = "llama-3.3-70b-versatile"
     else:
         api_key = os.environ.get("OPENAI_API_KEY", "").strip()
         url = "https://api.openai.com/v1/chat/completions"
-        default_model = "gpt-4o-mini"
 
-    model = os.environ.get("LLM_MODEL", "").strip() or default_model
     messages = [{"role": "system", "content": system_prompt}]
     messages.extend(history)
     messages.append({"role": "user", "content": message})
@@ -343,19 +418,20 @@ def call_openai_compatible(provider: str, system_prompt: str, history: list, mes
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {api_key}",
+        "User-Agent": "LinguaAI/1.0",
     }
     _, raw = _http_post_json(url, payload, headers, timeout)
     parsed = json.loads(raw)
-    text = parsed.get("choices", [{}])[0].get("message", {}).get("content", "")
-    return text.strip()
+    text = (parsed.get("choices") or [{}])[0].get("message", {}).get("content") or ""
+    return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
 
 
-def call_pollinations(system_prompt: str, history: list, message: str, timeout: float) -> str:
+def call_pollinations(system_prompt: str, history: list, message: str, timeout: float, model: str) -> str:
     messages = [{"role": "system", "content": system_prompt}]
     messages.extend(history)
     messages.append({"role": "user", "content": message})
 
-    payload = {"model": "openai", "messages": messages}
+    payload = {"model": model, "messages": messages}
     _, raw = _http_post_json(
         "https://text.pollinations.ai/",
         payload,
@@ -379,26 +455,30 @@ def sanitize_history(raw_history) -> list:
     return cleaned
 
 
-def _call_provider_text(provider: str, system_prompt: str, history: list, message: str, timeout: float) -> str:
+def _call_provider_text(provider: str, system_prompt: str, history: list, message: str, timeout: float, model: str) -> str:
     if provider == "gemini":
-        return call_gemini(system_prompt, history, message, timeout)
+        return call_gemini(system_prompt, history, message, timeout, model)
     if provider in {"openai", "groq"}:
-        return call_openai_compatible(provider, system_prompt, history, message, timeout)
-    return call_pollinations(system_prompt, history, message, min(timeout, 10.0))
+        return call_openai_compatible(provider, system_prompt, history, message, timeout, model)
+    return call_pollinations(system_prompt, history, message, min(timeout, 15.0), model)
 
 
 def _call_llm_json(system_prompt: str, user_prompt: str, timeout: float) -> dict | None:
-    provider = resolve_provider()
     try:
-        raw = _call_provider_text(provider, system_prompt, [], user_prompt, timeout)
+        raw, _ = ask_llm(system_prompt, [], user_prompt, timeout)
         clean = raw.strip()
         if clean.startswith("```"):
             clean = re.sub(r"^```(?:json)?\s*", "", clean)
             clean = re.sub(r"\s*```$", "", clean)
+        if not clean.startswith("{") and "{" in clean:
+            clean = clean[clean.index("{"):clean.rindex("}") + 1]
         parsed = json.loads(clean)
         return parsed if isinstance(parsed, dict) else None
     except Exception:
         return None
+
+
+_TAGS_RE = re.compile(r"\[\[\s*TAGS?\s*:?(.*?)\]\]", re.I | re.S)
 
 
 def generate_tutor_reply(
@@ -428,11 +508,15 @@ def generate_tutor_reply(
         correction_mode=correction_mode,
         student_profile=student_profile,
     )
-    provider = resolve_provider()
-    timeout = get_timeout()
+    # The browser gives up after 35 s: keep a margin so the fallback can still answer.
+    timeout = min(get_timeout(), 26.0)
 
     try:
-        reply = _call_provider_text(provider, system_prompt, history, message, timeout)
+        reply, provider = ask_llm(system_prompt, history, message, timeout)
+        error_tags = []
+        for found in _TAGS_RE.findall(reply):
+            error_tags += [t.strip().lower().replace(" ", "_") for t in found.split(",") if t.strip()]
+        reply = _TAGS_RE.sub("", reply).strip()
         if not reply:
             raise ValueError("EMPTY_LLM_RESPONSE")
         return {
@@ -440,7 +524,7 @@ def generate_tutor_reply(
             "detectedLang": detected_lang,
             "detectedLangName": SUPPORTED_LANGUAGES.get(detected_lang, detected_lang),
             "provider": provider,
-            "errorTags": [],
+            "errorTags": [t[:40] for t in dict.fromkeys(error_tags) if t not in {"none", "snake_case"}][:5],
         }
     except Exception:
         fallback_reply, error_tags = generate_fallback_reply(

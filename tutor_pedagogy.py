@@ -11,6 +11,10 @@ import difflib
 import random
 import re
 
+from tutor_knowledge import (
+    CORRECTION_RULES, LESSONS, ROLEPLAY_NEXT, SOCIAL, THEMES, pick_expl,
+)
+
 SUPPORTED_LANGS = ("fr", "en", "es", "it", "pt", "ar")
 
 INITIATION_GREETINGS = {
@@ -161,22 +165,14 @@ ROLEPLAY_OPENERS = {
 
 # Common error detection rules per language for structured 6-part correction
 ERROR_PATTERNS = {
-    "en": [
-        (r"\b(yesterday|last week|last year|ago)\b.*\b(go)\b", "go → went", "Simple past of irregular verb 'go' is 'went'.", "I went to the supermarket yesterday.", "Complete: \"Last week, I ____ (go) to the cinema.\""),
-        (r"\bi\s+goed\b", "goed → went", "'Go' is an irregular verb; its past tense is 'went', not 'goed'.", "We went to Paris last summer.", "Complete: \"She ____ (go) home early.\""),
-        (r"\b(he|she|it)\s+have\b", "have → has", "With third-person singular (he/she/it), use 'has' instead of 'have'.", "She has a new book.", "Complete: \"He ____ (have) two brothers.\""),
-        (r"\b(i)\s+(is|are)\b", "I is/are → I am", "The pronoun 'I' always takes 'am' in the present tense.", "I am very happy today.", "Complete: \"I ____ (be) a student.\""),
-        (r"\b(he|she|it)\s+are\b", "are → is", "Use 'is' with singular subjects (he/she/it).", "He is at university.", "Complete: \"The book ____ (be) on the table.\""),
-        (r"\b(we|they|you)\s+is\b", "is → are", "Use 'are' with plural subjects (we/they) and 'you'.", "They are my friends.", "Complete: \"We ____ (be) ready.\""),
-        (r"\bdoesn'?t\s+\w+s\b", "doesn't + base verb", "After 'doesn't', always use the base form of the verb without '-s'.", "She doesn't like coffee.", "Complete: \"He doesn't ____ (play) tennis.\""),
-        (r"\bi\s+am\s+agree\b", "I am agree → I agree", "'Agree' is a verb, not an adjective, so do not use 'am' before it.", "I completely agree with you.", "Choose: \"I ____ (agree / am agree) with your idea.\""),
-    ],
+    # English rules live in tutor_knowledge.CORRECTION_RULES (they handle context and verb forms)
+    "en": [],
     "fr": [
         (r"\bj'?ai\s+allé\b", "j'ai allé → je suis allé(e)", "Le verbe « aller » utilise l'auxiliaire « être » au passé composé.", "Je suis allé(e) au cinéma hier.", "Complétez : « Hier, elle ____ (aller) à l'école. »"),
         (r"\bje\s+suis\s+faim\b", "je suis faim → j'ai faim", "En français, on utilise le verbe « avoir » (avoir faim, avoir soif, avoir froid).", "J'ai très faim ce matin.", "Complétez : « Nous ____ (avoir) soif. »"),
         (r"\bje\s+suis\s+\d+\s+ans\b", "je suis X ans → j'ai X ans", "Pour exprimer l'âge en français, on utilise « avoir ».", "Elle a vingt ans.", "Complétez : « Mon frère ____ 18 ans. »"),
         (r"\bmalgré\s+que\b", "malgré que → bien que", "On utilise « malgré + nom » ou « bien que + subjonctif ».", "Bien qu'il pleuve, je sors.", "Complétez : « ____ (Malgré / Bien que) la pluie, nous marchons. »"),
-        (r"\bsi\s+j'?aurais\b", "si j'aurais → si j'avais", "Après « si » hypothétique, on n'utilise jamais le conditionnel, mais l'imparfait.", "Si j'avais le temps, je voyagerais.", "Complétez : « Si tu ____ (venir), nous serions contents. »"),
+        (r"(?<!sais )(?<!saurais )(?<!demande )(?<!savoir )\bsi\s+j'?aurais\b", "si j'aurais → si j'avais", "Après « si » hypothétique, on n'utilise jamais le conditionnel, mais l'imparfait.", "Si j'avais le temps, je voyagerais.", "Complétez : « Si tu ____ (venir), nous serions contents. »"),
     ],
     "es": [
         (r"\byo\s+es\b", "yo es → yo soy", "Con el pronombre «yo», el verbo «ser» es «soy».", "Yo soy estudiante.", "Completa: \"Yo ____ (ser) de Madrid.\""),
@@ -235,28 +231,62 @@ def _format_correction_block(original: str, corrected: str, error_id: str, expla
     )
 
 
+def find_errors(message: str, target_lang: str, exp_lang: str = "fr") -> tuple[str, list]:
+    """Apply every known rule. Returns (corrected text, list of errors found)."""
+    lang = target_lang if target_lang in SUPPORTED_LANGS else "en"
+    corrected, errors = message.replace("’", "'"), []
+
+    for pattern, repl, label, concept, expl, example, mini_ex, _ in CORRECTION_RULES.get(lang, []):
+        fixed = re.sub(pattern, repl, corrected, flags=re.I)
+        if fixed != corrected:
+            corrected = fixed
+            errors.append({"label": label, "concept": concept, "explanation": pick_expl(expl, exp_lang),
+                           "example": example, "mini": mini_ex})
+
+    for pattern, label, explanation, example, mini_ex in ERROR_PATTERNS.get(lang, []):
+        if not re.search(pattern, corrected, flags=re.I):
+            continue
+        wrong, _, right = (x.strip() for x in label.partition("→"))
+        fixed = re.sub(rf"(?<!\w){re.escape(wrong)}(?!\w)", lambda m: right, corrected, flags=re.I)
+        if fixed == corrected and lang == "es" and wrong == "estoy":
+            continue
+        corrected = fixed
+        errors.append({"label": label, "concept": label, "explanation": explanation, "example": example, "mini": mini_ex})
+
+    if errors and lang == "en":
+        corrected = re.sub(r"\bi\b(?!\.)", "I", corrected)
+    if errors and corrected and message[:1].isupper():
+        corrected = corrected[0].upper() + corrected[1:]
+    return corrected, errors
+
+
 def detect_and_correct_errors(message: str, target_lang: str, exp_lang: str, darija_mode: bool = False) -> tuple[str | None, list]:
     """Check if message contains known grammar/conjugation errors and return formatted correction + error tags."""
-    lang = target_lang if target_lang in SUPPORTED_LANGS else "en"
-    rules = ERROR_PATTERNS.get(lang, [])
-    low = message.lower()
-    detected_concepts = []
+    corrected, errors = find_errors(message, target_lang, exp_lang)
+    if not errors:
+        return None, []
+    label = " ; ".join(e["label"] for e in errors)
+    explanation = errors[0]["explanation"] if len(errors) == 1 else "".join(f"\n- {e['explanation']}" for e in errors)
+    block = _format_correction_block(message, corrected, label, explanation, errors[0]["example"], errors[0]["mini"],
+                                     exp_lang, darija_mode)
+    return block, list(dict.fromkeys(e["concept"] for e in errors))
 
-    for pattern, err_id, explanation, example, mini_ex in rules:
-        m = re.search(pattern, low if lang != "ar" else message, flags=re.I)
-        if m:
-            # Build corrected sentence by applying simple replacement when "→" is present
-            corrected = message
-            if "→" in err_id:
-                parts = [p.strip() for p in err_id.split("→", 1)]
-                if len(parts) == 2:
-                    corrected = re.sub(re.escape(parts[0]), parts[1], message, flags=re.I)
-                    if corrected == message:
-                        corrected = f"({parts[1]})"
-            detected_concepts.append(err_id)
-            block = _format_correction_block(message, corrected, err_id, explanation, example, mini_ex, exp_lang, darija_mode)
-            return block, detected_concepts
-    return None, []
+
+def _contextual_followup(message: str, lang: str, history: list | None) -> str | None:
+    """Pick a question about what the student is actually talking about, never asked twice."""
+    asked = " ".join(m.get("content", "") for m in (history or []) if m.get("role") == "assistant")
+    for pattern, questions in THEMES.values():
+        if re.search(pattern, message, flags=re.I) and questions[lang] not in asked:
+            return questions[lang]
+    return None
+
+
+def social_reply(message: str, lang: str) -> str | None:
+    """Greetings, thanks, 'how are you' and goodbyes, answered in the learning language."""
+    for _, pattern, replies in SOCIAL:
+        if re.search(pattern, message.strip(), flags=re.I):
+            return replies.get(lang, replies["en"])
+    return None
 
 
 def generate_conversational_reply(message: str, target_lang: str, user_level: str = "A1",
@@ -305,9 +335,11 @@ def generate_conversational_reply(message: str, target_lang: str, user_level: st
                 "ar": "هذا مثير للاهتمام! هل يمكنك إخباري عن تحدٍ واجهته وكيف تغلبت عليه؟",
             },
         }
-        scen_map = rp_followups.get(scenario, rp_followups["restaurant"])
-        reply = scen_map.get(lang, scen_map["en"])
-        if correction_block and correction_mode == "immediate":
+        steps = [rp_followups[scenario][lang]] if scenario in rp_followups else []
+        steps += ROLEPLAY_NEXT[lang]
+        asked = " ".join(m.get("content", "") for m in (history or []) if m.get("role") == "assistant")
+        reply = next((s for s in steps if s not in asked), steps[-1])
+        if correction_block and correction_mode in ("immediate", "after_response"):
             reply = f"{correction_block}\n\n---\n{reply}"
         return reply, error_tags
 
@@ -345,8 +377,9 @@ def generate_conversational_reply(message: str, target_lang: str, user_level: st
         ],
     }
 
+    contextual = _contextual_followup(message, lang, history)
     word_count = len(message.split())
-    if word_count <= 3 and not correction_block:
+    if word_count <= 3 and not contextual and not correction_block:
         encourage = {
             "en": "Good start! Try writing a slightly longer sentence (6–10 words) so we can practice more grammar together. What else happened today?",
             "fr": "Bon début ! Essaie d'écrire une phrase un peu plus longue (6 à 10 mots) pour pratiquer davantage. Que s'est-il passé d'autre ?",
@@ -358,9 +391,11 @@ def generate_conversational_reply(message: str, target_lang: str, user_level: st
         return encourage.get(lang, encourage["en"]), error_tags
 
     idx = len(history or []) % 3
-    reply = followups.get(lang, followups["en"])[idx]
-    if correction_block and correction_mode in ("immediate", "after_response"):
+    reply = contextual or followups.get(lang, followups["en"])[idx]
+    if correction_block and correction_mode == "immediate":
         reply = f"{correction_block}\n\n---\n{reply}"
+    elif correction_block and correction_mode == "after_response":
+        reply = f"{reply}\n\n---\n{correction_block}"
     return reply, error_tags
 
 
@@ -398,6 +433,25 @@ EXERCISE_BANK = {
 }
 
 
+# Every grammar lesson also provides one exercise
+for _lesson in LESSONS:
+    EXERCISE_BANK[_lesson["lang"]].append(_lesson["exercise"])
+
+_LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
+
+
+def _near_level(candidates: list, user_level: str) -> list:
+    """Keep the exercises closest to the student's level (at least two to preserve variety)."""
+    if user_level not in _LEVELS:
+        return candidates
+    target = _LEVELS.index(user_level)
+    for gap in range(len(_LEVELS)):
+        near = [e for e in candidates if abs(_LEVELS.index(e.get("level", "A1")) - target) <= gap]
+        if len(near) >= 2:
+            return near
+    return candidates
+
+
 def generate_exercise(target_lang: str, user_level: str = "A1", exercise_type: str = "auto",
                       weak_concepts: list | None = None, topic: str = "daily_life") -> dict:
     lang = target_lang if target_lang in SUPPORTED_LANGS else "en"
@@ -415,7 +469,7 @@ def generate_exercise(target_lang: str, user_level: str = "A1", exercise_type: s
         if targeted:
             candidates = targeted
 
-    chosen = dict(random.choice(candidates))
+    chosen = dict(random.choice(_near_level(candidates, user_level)))
     chosen["id"] = f"ex_{lang}_{random.randint(1000, 9999)}"
     chosen["targetLang"] = lang
     chosen["level"] = user_level or chosen.get("level", "A1")
@@ -427,12 +481,17 @@ def evaluate_exercise_answer(exercise: dict, user_answer: str, exp_lang: str = "
     given = str(user_answer or "").strip()
 
     def _norm(s: str) -> str:
-        return re.sub(r"[.!؟?،,;:\"'«»]", "", s.lower()).strip()
+        s = s.lower().replace("’", "'")
+        s = re.sub(r"\(e\)|\(e\)s|/a\b", "", s)
+        for short, full in (("i'm", "i am"), ("n't", " not"), ("'re", " are"), ("'ve", " have"), ("'ll", " will")):
+            s = s.replace(short, full)
+        return re.sub(r"\s+", " ", re.sub(r"[.!؟?،,;:\"'«»*]", "", s)).strip()
 
     n_exp = _norm(expected)
     n_giv = _norm(given)
     ratio = difflib.SequenceMatcher(None, n_exp, n_giv).ratio() if n_exp and n_giv else 0.0
-    is_correct = n_exp == n_giv or (ratio >= 0.92 and len(n_exp) > 4)
+    # Close answers are accepted for translations only: elsewhere the small difference IS the mistake.
+    is_correct = bool(n_exp) and (n_exp == n_giv or (exercise.get("type") == "translation" and ratio >= 0.92))
     score = 100 if is_correct else int(round(ratio * 60))
 
     return {
@@ -565,12 +624,9 @@ def evaluate_writing_text(text: str, writing_type: str, target_lang: str, user_l
     corrected = clean
     errors = []
 
-    for pattern, err_id, explanation, example, _ in ERROR_PATTERNS.get(lang, []):
-        if re.search(pattern, clean, flags=re.I):
-            errors.append({"issue": err_id, "explanation": explanation, "example": example})
-            if "→" in err_id:
-                parts = [p.strip() for p in err_id.split("→", 1)]
-                corrected = re.sub(re.escape(parts[0]), parts[1], corrected, flags=re.I)
+    corrected, found = find_errors(clean, lang, exp_lang)
+    for err in found:
+        errors.append({"issue": err["label"], "explanation": err["explanation"], "example": err["example"]})
 
     # Capitalize first letter & ensure ending punctuation
     if corrected and corrected[0].islower():
@@ -611,12 +667,10 @@ def generate_roleplay_report_data(scenario: str, history: list, target_lang: str
     mistakes = []
     corrected_sentences = []
     for msg in user_msgs:
-        for pattern, err_id, explanation, _, _ in ERROR_PATTERNS.get(target_lang, []):
-            if re.search(pattern, msg, flags=re.I):
-                mistakes.append(f"{err_id}: {explanation}")
-                parts = [p.strip() for p in err_id.split("→", 1)] if "→" in err_id else []
-                fixed = re.sub(re.escape(parts[0]), parts[1], msg, flags=re.I) if len(parts) == 2 else msg
-                corrected_sentences.append({"original": msg, "corrected": fixed})
+        fixed, found = find_errors(msg, target_lang)
+        if found:
+            mistakes.extend(f"{e['label']}: {e['explanation']}" for e in found)
+            corrected_sentences.append({"original": msg, "corrected": fixed})
 
     turns = len(user_msgs)
     avg_len = sum(len(m.split()) for m in user_msgs) / max(1, turns)
